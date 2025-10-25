@@ -32,4 +32,9 @@ COPY --from=builder /app/dist ./dist
 COPY healthcheck.js ./
 
 EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD node healthcheck.js
+
 CMD ["node", "dist/main.js"]
