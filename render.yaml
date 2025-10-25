@@ -1,0 +1,66 @@
+services:
+  - type: web
+    name: mindease-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    buildCommand: docker build -t mindease-api .
+    startCommand: npm run start:prod
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      # Database
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      # JWT
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRATION
+        sync: false
+      - key: REFRESH_TOKEN_SECRET
+        sync: false
+      - key: REFRESH_TOKEN_EXPIRATION
+        sync: false
+      # Frontend
+      - key: FRONTEND_URL
+        sync: false
+      # Email (Optional)
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        sync: false
+      # OAuth (Optional)
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+
+# Database (separate service)
+  - type: pserv
+    name: mindease-db
+    runtime: postgres
+    plan: starter
+    ipAllowList: [] # Only accessible by other Render services
+
+# Redis (optional, for caching)
+  - type: redis
+    name: mindease-redis
+    runtime: redis
+    plan: starter

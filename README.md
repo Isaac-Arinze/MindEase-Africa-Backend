@@ -5,8 +5,8 @@ A NestJS-based mental health and wellness platform API for the African market.
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+
-- Supabase account (or local PostgreSQL)
+- Node.js 20+
+- Render account (or local PostgreSQL for development)
 
 ### Installation
 
@@ -22,15 +22,22 @@ cp .env.example .env
 
 ### Database Setup
 
-1. Get your Supabase credentials from Dashboard > Settings > Database
-2. Update `.env` with your connection details:
+**For Render Deployment:**
+1. Render will automatically create a PostgreSQL database for you
+2. Use the internal database URL provided by Render
+3. No external database setup required!
+
+**For Local Development:**
+1. Install PostgreSQL locally or use Docker
+2. Create a database named `mindease_db`
+3. Update `.env` with your local credentials:
 
 ```env
-DB_HOST=db.your-project-ref.supabase.co
+DB_HOST=localhost
 DB_PORT=5432
 DB_USERNAME=postgres
-DB_PASSWORD=your_supabase_password
-DB_NAME=postgres
+DB_PASSWORD=your_local_password
+DB_DATABASE=mindease_db
 DB_SYNCHRONIZE=false
 ```
 
@@ -98,13 +105,12 @@ NODE_ENV=development
 PORT=3000
 API_PREFIX=api/v1
 
-# Database
+# Database (Local Development)
 DB_HOST=localhost
 DB_PORT=5432
 DB_USERNAME=postgres
 DB_PASSWORD=your_password
-DB_NAME=mindease_db
-DB_SCHEMA=public
+DB_DATABASE=mindease_db
 DB_SYNCHRONIZE=false
 DB_LOGGING=false
 
@@ -117,6 +123,23 @@ SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
 SMTP_USER=your-email
 SMTP_PASSWORD=your-password
+```
+
+**For Render Deployment:**
+Render provides an internal database URL automatically. You can either use:
+
+1. **Individual Variables** (manual setup):
+```env
+DB_HOST=dpg-xxx.us-east-1.aws.neon.tech
+DB_PORT=5432
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+DB_DATABASE=neondb
+```
+
+2. **Database URL** (easier):
+```env
+DATABASE_URL=postgresql://username:password@host:port/database
 ```
 
 ## 📧 Email Configuration
@@ -155,17 +178,33 @@ npm run test:e2e
 
 ## 🚀 Deployment
 
-### Environment Setup
+### Render Deployment (Recommended)
 
-For production, ensure:
+The easiest way to deploy is using Render with the automated CI/CD pipeline:
 
-```env
-NODE_ENV=production
-DB_SYNCHRONIZE=false
-DB_LOGGING=false
-```
+1. **Set up Environment Variables**
+   ```bash
+   cp .env.example .env
+   # Configure your production environment variables
+   ```
 
-### Docker Deployment
+2. **Deploy to Render**
+   - Visit [render.com](https://render.com) and create a new Web Service
+   - Connect your GitHub repository
+   - Choose "Docker" as runtime
+   - Set Docker build context to `./Dockerfile`
+   - **Add PostgreSQL database**: Create a separate PostgreSQL service in Render
+   - **Environment Variables**: Render will provide internal database URL automatically
+   - Enable auto-deploy for automatic deployments on git push
+
+3. **Alternative: Use render.yaml**
+   - The `render.yaml` file is pre-configured for easy deployment
+   - Includes API service, PostgreSQL database, and Redis cache
+   - Just connect your repository and deploy - database will be created automatically!
+
+### Manual Docker Deployment
+
+For custom deployment:
 
 ```bash
 # Build Docker image
@@ -173,7 +212,36 @@ docker build -t mindease-api .
 
 # Run with Docker Compose
 docker-compose up -d
+
+# Or run manually
+docker run -d \
+  --name mindease-api \
+  -p 3000:3000 \
+  --env-file .env \
+  mindease-api
 ```
+
+### Environment Setup
+
+For production, ensure:
+
+```env
+NODE_ENV=production
+PORT=10000  # Required for Render
+DB_SYNCHRONIZE=false
+DB_LOGGING=false
+```
+
+### CI/CD Pipeline
+
+The GitHub Actions workflow (`.github/workflows/ci.yml`) automatically:
+
+- ✅ Runs tests on every push/PR
+- ✅ Builds Docker image on master branch pushes
+- ✅ Pushes to GitHub Container Registry
+- ✅ Provides deployment instructions
+
+Push to the `master` branch to trigger automatic deployment!
 
 ## 🆘 Troubleshooting
 
