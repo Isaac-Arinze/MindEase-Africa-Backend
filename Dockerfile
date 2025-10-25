@@ -58,5 +58,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD node healthcheck.js
 
-# Start the application with fallback
-CMD ["sh", "-c", "if [ -f dist/main.js ]; then npm run start:prod; else echo 'dist/main.js not found, trying alternative startup...' && find dist/ -name '*.js' -exec echo 'Found: {}' \; && node $(find dist/ -name '*.js' | head -1) || echo 'No executable found'; fi"]
+# Start the application
+CMD ["node", "dist/main.js"]
