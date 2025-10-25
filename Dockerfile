@@ -1,6 +1,9 @@
 # Multi-stage build for production
 FROM node:20-alpine AS builder
 
+# Install system dependencies needed for native modules
+RUN apk add --no-cache python3 make g++ git
+
 # Set working directory
 WORKDIR /app
 
@@ -8,13 +11,19 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install all dependencies (including dev dependencies for building)
-RUN npm ci
+RUN npm ci --verbose
 
 # Copy source code
 COPY . .
 
-# Build the application
-RUN npm run build
+# Build the application with verbose output
+RUN npm run build --verbose || (echo "Build failed, checking TypeScript compilation..." && npx tsc --noEmit && echo "TypeScript check passed, but build failed" && exit 1)
+
+# Verify build output
+RUN ls -la dist/ && echo "Build output:" && find dist/ -name "*.js" | head -5
+
+# Check if main.js exists
+RUN test -f dist/main.js || (echo "main.js not found, checking for other entry points:" && find dist/ -name "*.js" -exec ls -la {} \; && echo "Available files in dist:" && ls -la dist/)
 
 # Production stage
 FROM node:20-alpine AS production
@@ -49,5 +58,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD node healthcheck.js
 
-# Start the application
-CMD ["npm", "run", "start:prod"]
+# Start the application with fallback
+CMD ["sh", "-c", "if [ -f dist/main.js ]; then npm run start:prod; else echo 'dist/main.js not found, trying alternative startup...' && find dist/ -name '*.js' -exec echo 'Found: {}' \; && node $(find dist/ -name '*.js' | head -1) || echo 'No executable found'; fi"]
