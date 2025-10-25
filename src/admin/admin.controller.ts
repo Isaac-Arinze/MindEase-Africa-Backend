@@ -1,0 +1,128 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Patch,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse, ApiQuery } from '@nestjs/swagger';
+import { AdminService } from './admin.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { Role } from '../auth/enums/role.enum';
+import { UpdateUserStatusDto } from './dto/update-user-status.dto';
+
+@ApiTags('Admin')
+@Controller('admin')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN)
+@ApiBearerAuth()
+export class AdminController {
+  constructor(private readonly adminService: AdminService) {}
+
+  // ========== User Management ==========
+
+  @Get('users')
+  @ApiOperation({ summary: 'Get all users with filters (Admin only)' })
+  @ApiQuery({ name: 'role', required: false, enum: Role })
+  @ApiQuery({ name: 'kycStatus', required: false })
+  @ApiQuery({ name: 'isVerified', required: false, type: Boolean })
+  @ApiQuery({ name: 'isActive', required: false, type: Boolean })
+  @ApiResponse({ status: 200, description: 'Users retrieved successfully' })
+  async getAllUsers(
+    @Query('role') role?: string,
+    @Query('kycStatus') kycStatus?: string,
+    @Query('isVerified') isVerified?: string,
+    @Query('isActive') isActive?: string,
+  ) {
+    return this.adminService.getAllUsers({
+      role,
+      kycStatus,
+      isVerified: isVerified === 'true',
+      isActive: isActive === 'true',
+    });
+  }
+
+  @Get('users/:id')
+  @ApiOperation({ summary: 'Get detailed user information (Admin only)' })
+  @ApiResponse({ status: 200, description: 'User details retrieved' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async getUserDetails(@Param('id') id: string) {
+    return this.adminService.getUserDetails(id);
+  }
+
+  @Patch('users/:id/status')
+  @ApiOperation({ summary: 'Update user account status (Admin only)' })
+  @ApiResponse({ status: 200, description: 'User status updated' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async updateUserStatus(
+    @Param('id') id: string,
+    @Body() updateStatusDto: UpdateUserStatusDto,
+  ) {
+    return this.adminService.updateUserStatus(id, updateStatusDto);
+  }
+
+  @Delete('users/:id')
+  @ApiOperation({ summary: 'Delete user account (Admin only)' })
+  @ApiResponse({ status: 200, description: 'User deleted successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async deleteUser(@Param('id') id: string) {
+    return this.adminService.deleteUser(id);
+  }
+
+  // ========== Dashboard Statistics ==========
+
+  @Get('dashboard/stats')
+  @ApiOperation({ summary: 'Get platform statistics (Admin only)' })
+  @ApiResponse({ status: 200, description: 'Statistics retrieved successfully' })
+  async getDashboardStats() {
+    return this.adminService.getDashboardStats();
+  }
+
+  @Get('dashboard/kyc-stats')
+  @ApiOperation({ summary: 'Get KYC verification statistics (Admin only)' })
+  @ApiResponse({ status: 200, description: 'KYC stats retrieved' })
+  async getKycStats() {
+    return this.adminService.getKycStats();
+  }
+
+  @Get('dashboard/recent-users')
+  @ApiOperation({ summary: 'Get recently registered users (Admin only)' })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiResponse({ status: 200, description: 'Recent users retrieved' })
+  async getRecentUsers(@Query('limit') limit?: string) {
+    return this.adminService.getRecentUsers(limit ? parseInt(limit) : 10);
+  }
+
+  // ========== User Search ==========
+
+  @Get('search/users')
+  @ApiOperation({ summary: 'Search users by email, username, or name (Admin only)' })
+  @ApiQuery({ name: 'q', required: true })
+  @ApiResponse({ status: 200, description: 'Search results' })
+  async searchUsers(@Query('q') query: string) {
+    return this.adminService.searchUsers(query);
+  }
+
+  // ========== Therapist Management ==========
+
+  @Get('therapists')
+  @ApiOperation({ summary: 'Get all therapists (Admin only)' })
+  @ApiQuery({ name: 'kycStatus', required: false })
+  @ApiResponse({ status: 200, description: 'Therapists retrieved' })
+  async getTherapists(@Query('kycStatus') kycStatus?: string) {
+    return this.adminService.getTherapistsByStatus(kycStatus);
+  }
+
+  @Get('therapists/:id/details')
+  @ApiOperation({ summary: 'Get detailed therapist information (Admin only)' })
+  @ApiResponse({ status: 200, description: 'Therapist details retrieved' })
+  async getTherapistDetails(@Param('id') id: string) {
+    return this.adminService.getTherapistDetails(id);
+  }
+}
