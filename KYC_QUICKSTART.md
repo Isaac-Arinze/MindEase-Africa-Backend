@@ -208,7 +208,6 @@ See `KYC_IMPLEMENTATION_GUIDE.md` for:
 - Detailed architecture
 - Complete API documentation
 - Testing scenarios
-- LDAP integration guide
 - Troubleshooting
 
 ---

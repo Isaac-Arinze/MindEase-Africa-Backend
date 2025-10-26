@@ -10,7 +10,7 @@ This document describes the Know Your Customer (KYC) verification system impleme
 4. [Registration Flow](#registration-flow)
 5. [Access Control](#access-control)
 6. [Testing](#testing)
-7. [LDAP Integration](#ldap-integration)
+7. [Security Considerations](#security-considerations)
 
 ---
 
@@ -439,34 +439,6 @@ SELECT email, username, role, "kycSubmittedAt"
 FROM users
 WHERE "kycStatus" = 'pending';
 ```
-
----
-
-## LDAP Integration
-
-### For Future LDAP Implementation
-
-When implementing LDAP authentication, update the LDAP sync logic:
-
-```typescript
-// In ldap.service.ts or auth.service.ts
-
-async syncLdapUser(ldapUser: any) {
-  // Determine KYC status based on role
-  const requiresKyc = [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO]
-    .includes(ldapUser.role);
-  
-  const user = await this.usersRepository.save({
-    ...ldapUser,
-    kycStatus: requiresKyc ? KycStatus.PENDING : KycStatus.NOT_REQUIRED,
-    isVerified: true, // LDAP users are pre-verified
-  });
-  
-  return user;
-}
-```
-
-**Important:** LDAP users with restricted roles will still need to submit KYC documents after first login.
 
 ---
 
