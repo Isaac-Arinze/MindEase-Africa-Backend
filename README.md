@@ -77,7 +77,7 @@ npm run typeorm:generate   # Generate migration
 npm run typeorm:revert     # Revert last migration
 
 # Utilities
-npm run test:email         # Test email configuration
+npm run test:email        
 ```
 
 ## 🏗️ Project Structure
