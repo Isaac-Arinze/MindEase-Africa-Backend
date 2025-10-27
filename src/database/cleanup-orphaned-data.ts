@@ -1,5 +1,4 @@
 import { DataSource } from 'typeorm';
-import { User } from '../users/entities/user.entity';
 import { Mood } from '../mood/entities/mood.entity';
 import { Journal } from '../journal/entities/journal.entity';
 import { Profile } from '../users/entities/profile.entity';
