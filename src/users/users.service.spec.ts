@@ -8,8 +8,8 @@ import * as bcrypt from 'bcrypt';
 
 describe('UsersService', () => {
   let service: UsersService;
-  let userRepository: Repository<User>;
-  let profileRepository: Repository<Profile>;
+  let _userRepository: Repository<User>;
+  let _profileRepository: Repository<Profile>;
 
   const mockUser = {
     id: 'test-user-id',
@@ -63,8 +63,8 @@ describe('UsersService', () => {
     }).compile();
 
     service = module.get<UsersService>(UsersService);
-    userRepository = module.get<Repository<User>>(getRepositoryToken(User));
-    profileRepository = module.get<Repository<Profile>>(
+    _userRepository = module.get<Repository<User>>(getRepositoryToken(User));
+    _profileRepository = module.get<Repository<Profile>>(
       getRepositoryToken(Profile),
     );
   });
@@ -80,8 +80,8 @@ describe('UsersService', () => {
         password: 'password123',
         role: UserRole.USER,
         profile: {
-          firstName: 'John',
-          lastName: 'Doe',
+          fullname: 'John Doe',
+          phone: '+1234567890',
         },
       };
 

@@ -6,7 +6,7 @@ import {
   IsString,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Role } from '../../auth/enums/role.enum';
+import { UserRole } from '../entities/user.entity';
 
 export class CreateUserDto {
   @ApiPropertyOptional({
@@ -39,5 +39,5 @@ export class CreateUserDto {
     enum: ['user', 'therapist', 'caregiver', 'ngo', 'admin'],
   })
   @IsOptional()
-  role?: Role;
+  role?: UserRole;
 }

@@ -209,13 +209,13 @@ export class AdminService {
       breakdown: stats,
       summary: {
         pending: stats
-          .filter((s) => s.status === KycStatus.PENDING)
+          .filter((s) => s.status === (KycStatus.PENDING as string))
           .reduce((sum, s) => sum + parseInt(s.count), 0),
         verified: stats
-          .filter((s) => s.status === KycStatus.VERIFIED)
+          .filter((s) => s.status === (KycStatus.VERIFIED as string))
           .reduce((sum, s) => sum + parseInt(s.count), 0),
         rejected: stats
-          .filter((s) => s.status === KycStatus.REJECTED)
+          .filter((s) => s.status === (KycStatus.REJECTED as string))
           .reduce((sum, s) => sum + parseInt(s.count), 0),
       },
     };

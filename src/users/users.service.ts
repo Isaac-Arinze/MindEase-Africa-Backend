@@ -6,6 +6,23 @@ import { Profile } from './entities/profile.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+
+interface CreateUserData {
+  email: string;
+  username?: string;
+  password: string;
+  role?: UserRole;
+  verificationToken?: string;
+  profile?: Partial<Profile>;
+}
+
+interface CreateUserWithVerificationData extends CreateUserData {
+  username: string;
+  verificationToken: string;
+  profile: Partial<Profile>;
+}
 
 @Injectable()
 export class UsersService {
@@ -16,7 +33,7 @@ export class UsersService {
     private profilesRepository: Repository<Profile>,
   ) {}
 
-  async create(userData: any): Promise<User> {
+  async create(userData: CreateUserData): Promise<User> {
     return await this.usersRepository.manager.transaction(async (manager) => {
       const user = manager.create(User, {
         email: userData.email,
@@ -44,7 +61,9 @@ export class UsersService {
     });
   }
 
-  async createWithVerification(userData: any): Promise<User> {
+  async createWithVerification(
+    userData: CreateUserWithVerificationData,
+  ): Promise<User> {
     return await this.usersRepository.manager.transaction(async (manager) => {
       // Determine KYC status based on role
       const requiresKyc = [
@@ -301,7 +320,10 @@ export class UsersService {
     });
   }
 
-  async updateProfile(userId: string, updateData: any): Promise<Profile> {
+  async updateProfile(
+    userId: string,
+    updateData: Partial<UpdateProfileDto>,
+  ): Promise<Profile> {
     const user = await this.findById(userId);
     if (!user) {
       throw new NotFoundException('User not found');
@@ -334,7 +356,10 @@ export class UsersService {
     return user;
   }
 
-  async update(id: number, updateUserDto: Partial<any>): Promise<User> {
+  async update(
+    id: number,
+    updateUserDto: Partial<UpdateUserDto>,
+  ): Promise<User> {
     const user = await this.findOne(id);
     Object.assign(user, updateUserDto);
     return this.usersRepository.save(user);
@@ -345,7 +370,10 @@ export class UsersService {
     await this.usersRepository.remove(user);
   }
 
-  async createProfile(userId: number, updateProfileDto: any): Promise<Profile> {
+  async createProfile(
+    userId: number,
+    updateProfileDto: UpdateProfileDto,
+  ): Promise<Profile> {
     const user = await this.findOne(userId);
     const profile = this.profilesRepository.create({
       ...updateProfileDto,
@@ -376,7 +404,7 @@ export class UsersService {
 
   async createProfileByUserId(
     userId: string,
-    updateProfileDto: any,
+    updateProfileDto: UpdateProfileDto,
   ): Promise<Profile> {
     const user = await this.findById(userId);
     if (!user) {

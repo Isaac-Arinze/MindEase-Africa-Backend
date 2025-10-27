@@ -4,11 +4,9 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { User, UserRole } from './entities/user.entity';
 import { Profile } from './entities/profile.entity';
-import { Role } from '../auth/enums/role.enum';
 
 describe('UsersController', () => {
   let controller: UsersController;
-  let service: UsersService;
 
   const mockUser: User = {
     id: 'test-user-id',
@@ -60,7 +58,7 @@ describe('UsersController', () => {
     }).compile();
 
     controller = module.get<UsersController>(UsersController);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     const _service = module.get<UsersService>(UsersService);
   });
 
@@ -73,7 +71,7 @@ describe('UsersController', () => {
       const createUserDto = {
         email: 'test@example.com',
         password: 'password123',
-        role: Role.USER,
+        role: UserRole.USER,
       };
 
       mockUsersService.create.mockResolvedValue(mockUser);
