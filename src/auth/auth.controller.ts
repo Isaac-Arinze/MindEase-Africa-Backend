@@ -1,3 +1,10 @@
+import { Request } from 'express';
+import { User } from '../users/entities/user.entity';
+
+interface AuthenticatedRequest extends Request {
+  user?: User;
+}
+
 import {
   Controller,
   Post,
@@ -107,7 +114,10 @@ export class AuthController {
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refresh access token' })
-  async refreshToken(@Body() refreshTokenDto: RefreshTokenDto, @Req() req) {
+  async refreshToken(
+    @Body() refreshTokenDto: RefreshTokenDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
     const result = await this.authService.refreshToken(
       req.user.id,
       refreshTokenDto.refreshToken,
@@ -123,7 +133,7 @@ export class AuthController {
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout user' })
-  async logout(@Req() req) {
+  async logout(@Req() req: AuthenticatedRequest) {
     const result = await this.authService.logout(req.user.id);
     return {
       success: true,

@@ -4,6 +4,7 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { User, UserRole } from './entities/user.entity';
 import { Profile } from './entities/profile.entity';
+import { Role } from '../auth/enums/role.enum';
 
 describe('UsersController', () => {
   let controller: UsersController;
@@ -18,8 +19,21 @@ describe('UsersController', () => {
     isActive: true,
     profile: {
       id: 'test-profile-id',
-      firstName: 'John',
-      lastName: 'Doe',
+      fullname: 'John Doe',
+      phone: '+1234567890',
+      dateOfBirth: new Date('1990-01-01'),
+      gender: 'male',
+      country: 'Nigeria',
+      city: 'Lagos',
+      state: 'Lagos',
+      avatarUrl: null,
+      timezone: 'Africa/Lagos',
+      language: 'en',
+      roleSpecificData: null,
+      isProfileComplete: true,
+      completionPercentage: 100,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     } as Profile,
   } as User;
 
@@ -46,7 +60,8 @@ describe('UsersController', () => {
     }).compile();
 
     controller = module.get<UsersController>(UsersController);
-    service = module.get<UsersService>(UsersService);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const _service = module.get<UsersService>(UsersService);
   });
 
   it('should be defined', () => {
@@ -58,7 +73,7 @@ describe('UsersController', () => {
       const createUserDto = {
         email: 'test@example.com',
         password: 'password123',
-        role: UserRole.USER,
+        role: Role.USER,
       };
 
       mockUsersService.create.mockResolvedValue(mockUser);

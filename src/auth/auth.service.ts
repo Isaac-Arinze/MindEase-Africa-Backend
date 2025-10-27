@@ -21,8 +21,11 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { EmailService } from '../common/services/email.service';
 import { OtpService } from '../common/services/otp.service';
-import { RegistrationService } from './services/registration.service';
-import { UserRole } from '../users/entities/user.entity';
+import {
+  RegistrationService,
+  RegistrationData,
+} from './services/registration.service';
+import { UserRole, User } from '../users/entities/user.entity';
 
 @Injectable()
 export class AuthService {
@@ -169,7 +172,7 @@ export class AuthService {
   /**
    * Common registration processing logic
    */
-  private async processRegistration(registrationData: any) {
+  private async processRegistration(registrationData: RegistrationData) {
     // Check if email exists
     const existingEmail = await this.usersService.findByEmail(
       registrationData.email,
@@ -559,7 +562,8 @@ export class AuthService {
     return { message: 'Password reset successfully' };
   }
 
-  private sanitizeUser(user: any) {
+  private sanitizeUser(user: User) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, refreshToken, ...sanitized } = user;
     return sanitized;
   }

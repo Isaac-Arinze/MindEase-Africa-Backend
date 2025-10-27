@@ -26,8 +26,16 @@ export class AdminService {
   }) {
     const where: Partial<User> = {};
 
-    if (filters.role) where.role = filters.role as UserRole;
-    if (filters.kycStatus) where.kycStatus = filters.kycStatus as KycStatus;
+    if (filters.role) {
+      if (Object.values(UserRole).includes(filters.role as UserRole)) {
+        where.role = filters.role as UserRole;
+      }
+    }
+    if (filters.kycStatus) {
+      if (Object.values(KycStatus).includes(filters.kycStatus as KycStatus)) {
+        where.kycStatus = filters.kycStatus as KycStatus;
+      }
+    }
     if (filters.isVerified !== undefined) where.isVerified = filters.isVerified;
     if (filters.isActive !== undefined) where.isActive = filters.isActive;
 
@@ -251,7 +259,9 @@ export class AdminService {
   async getTherapistsByStatus(kycStatus?: string) {
     const where: Partial<User> = { role: UserRole.THERAPIST };
     if (kycStatus) {
-      where.kycStatus = kycStatus as KycStatus;
+      if (Object.values(KycStatus).includes(kycStatus as KycStatus)) {
+        where.kycStatus = kycStatus as KycStatus;
+      }
     }
 
     const therapists = await this.userRepository.find({
@@ -290,14 +300,23 @@ export class AdminService {
    */
   private sanitizeUser(user: User) {
     const {
-      password,
-      refreshToken,
-      resetToken,
-      verificationToken,
-      resetOtp,
-      verificationOtp,
+      password: _password,
+      refreshToken: _refreshToken,
+      resetToken: _resetToken,
+      verificationToken: _verificationToken,
+      resetOtp: _resetOtp,
+      verificationOtp: _verificationOtp,
       ...sanitized
     } = user;
+    // Sensitive fields are intentionally extracted and discarded
+    void [
+      _password,
+      _refreshToken,
+      _resetToken,
+      _verificationToken,
+      _resetOtp,
+      _verificationOtp,
+    ];
     return sanitized;
   }
 

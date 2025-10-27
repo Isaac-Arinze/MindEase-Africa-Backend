@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtModuleOptions, JwtOptionsFactory } from '@nestjs/jwt';
+import { JwtSignOptions } from '@nestjs/jwt/dist/interfaces/jwt-module-options.interface';
 
 @Injectable()
 export class JwtConfigService implements JwtOptionsFactory {
@@ -7,8 +8,8 @@ export class JwtConfigService implements JwtOptionsFactory {
     return {
       secret: process.env.JWT_SECRET || 'fallback-secret',
       signOptions: {
-        expiresIn: this.getExpirationTime(process.env.JWT_EXPIRATION) as any,
-      },
+        expiresIn: this.getExpirationTime(process.env.JWT_EXPIRATION),
+      } as JwtSignOptions,
     };
   }
 
