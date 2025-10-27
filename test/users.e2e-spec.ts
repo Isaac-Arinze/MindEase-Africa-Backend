@@ -91,8 +91,9 @@ describe('UsersController (e2e)', () => {
       if (createResponse.body.success) {
         const userId = createResponse.body.data.id;
 
-        const response = await request(app.getHttpServer())
-          .get(`/api/v1/users/${userId}`);
+        const response = await request(app.getHttpServer()).get(
+          `/api/v1/users/${userId}`,
+        );
 
         expect(response.status).toBe(200);
         expect(response.body.id).toBe(userId);
@@ -162,8 +163,9 @@ describe('UsersController (e2e)', () => {
             bio: 'Test user bio for profile retrieval',
           });
 
-        const response = await request(app.getHttpServer())
-          .get(`/api/v1/users/${userId}/profile`);
+        const response = await request(app.getHttpServer()).get(
+          `/api/v1/users/${userId}/profile`,
+        );
 
         expect(response.status).toBe(200);
         expect(response.body).toHaveProperty('id');
@@ -174,8 +176,7 @@ describe('UsersController (e2e)', () => {
 
   describe('Authentication and Authorization', () => {
     it('should require authentication for protected routes', async () => {
-      const response = await request(app.getHttpServer())
-        .get('/api/v1/users');
+      const response = await request(app.getHttpServer()).get('/api/v1/users');
 
       expect(response.status).toBe(401);
     });

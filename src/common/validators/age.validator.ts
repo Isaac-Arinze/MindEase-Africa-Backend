@@ -4,8 +4,11 @@ import {
   ValidationArguments,
 } from 'class-validator';
 
-export function IsMinAge(minAge: number, validationOptions?: ValidationOptions) {
-  return function (object: Object, propertyName: string) {
+export function IsMinAge(
+  minAge: number,
+  validationOptions?: ValidationOptions,
+) {
+  return function (object: object, propertyName: string) {
     registerDecorator({
       name: 'isMinAge',
       target: object.constructor,
@@ -19,18 +22,21 @@ export function IsMinAge(minAge: number, validationOptions?: ValidationOptions) 
 
           const birthDate = new Date(value);
           const today = new Date();
-          
+
           // Check if date is valid
           if (isNaN(birthDate.getTime())) return false;
-          
+
           // Check if date is not in the future
           if (birthDate > today) return false;
 
           // Calculate age
           let age = today.getFullYear() - birthDate.getFullYear();
           const monthDiff = today.getMonth() - birthDate.getMonth();
-          
-          if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+
+          if (
+            monthDiff < 0 ||
+            (monthDiff === 0 && today.getDate() < birthDate.getDate())
+          ) {
             age--;
           }
 

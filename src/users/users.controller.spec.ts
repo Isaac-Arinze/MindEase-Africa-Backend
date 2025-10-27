@@ -111,8 +111,9 @@ describe('UsersController', () => {
     it('should throw NotFoundException if user not found', async () => {
       mockUsersService.findById.mockResolvedValue(null);
 
-      await expect(controller.update('nonexistent-id', {}))
-        .rejects.toThrow(NotFoundException);
+      await expect(controller.update('nonexistent-id', {})).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -131,8 +132,9 @@ describe('UsersController', () => {
     it('should throw NotFoundException if user not found', async () => {
       mockUsersService.findById.mockResolvedValue(null);
 
-      await expect(controller.remove('nonexistent-id'))
-        .rejects.toThrow(NotFoundException);
+      await expect(controller.remove('nonexistent-id')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -143,9 +145,15 @@ describe('UsersController', () => {
 
       mockUsersService.createProfileByUserId.mockResolvedValue(createdProfile);
 
-      const result = await controller.createProfile('test-user-id', updateProfileDto);
+      const result = await controller.createProfile(
+        'test-user-id',
+        updateProfileDto,
+      );
 
-      expect(mockUsersService.createProfileByUserId).toHaveBeenCalledWith('test-user-id', updateProfileDto);
+      expect(mockUsersService.createProfileByUserId).toHaveBeenCalledWith(
+        'test-user-id',
+        updateProfileDto,
+      );
       expect(result).toEqual(createdProfile);
     });
   });
@@ -157,7 +165,9 @@ describe('UsersController', () => {
 
       const result = await controller.getProfile('test-user-id');
 
-      expect(mockUsersService.getProfileByUserId).toHaveBeenCalledWith('test-user-id');
+      expect(mockUsersService.getProfileByUserId).toHaveBeenCalledWith(
+        'test-user-id',
+      );
       expect(result).toEqual(profile);
     });
   });
@@ -165,13 +175,24 @@ describe('UsersController', () => {
   describe('updateProfile', () => {
     it('should update a user profile', async () => {
       const updateProfileDto = { bio: 'Updated bio' };
-      const updatedProfile = { id: 'profile-id', firstName: 'John', lastName: 'Doe', bio: 'Updated bio' };
+      const updatedProfile = {
+        id: 'profile-id',
+        firstName: 'John',
+        lastName: 'Doe',
+        bio: 'Updated bio',
+      };
 
       mockUsersService.updateProfile.mockResolvedValue(updatedProfile);
 
-      const result = await controller.updateProfile('test-user-id', updateProfileDto);
+      const result = await controller.updateProfile(
+        'test-user-id',
+        updateProfileDto,
+      );
 
-      expect(mockUsersService.updateProfile).toHaveBeenCalledWith('test-user-id', updateProfileDto);
+      expect(mockUsersService.updateProfile).toHaveBeenCalledWith(
+        'test-user-id',
+        updateProfileDto,
+      );
       expect(result).toEqual(updatedProfile);
     });
   });

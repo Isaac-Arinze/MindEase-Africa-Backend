@@ -16,7 +16,9 @@ export class FixOtpColumnLength1729700000004 implements MigrationInterface {
       ALTER COLUMN "resetOtp" TYPE VARCHAR(64)
     `);
 
-    console.log('✅ Migration: Updated OTP columns to accept 64 characters for hashed values');
+    console.log(
+      '✅ Migration: Updated OTP columns to accept 64 characters for hashed values',
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Req,
-  Get,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
@@ -21,7 +20,11 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
-import { VerifyOtpDto, ResendOtpDto, ResetPasswordWithOtpDto } from './dto/verify-otp.dto';
+import {
+  VerifyOtpDto,
+  ResendOtpDto,
+  ResetPasswordWithOtpDto,
+} from './dto/verify-otp.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { SkipKycCheck } from '../common/decorators/skip-kyc-check.decorator';
 
@@ -32,7 +35,9 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('register')
-  @ApiOperation({ summary: 'Register a new user (Legacy - use role-specific endpoints)' })
+  @ApiOperation({
+    summary: 'Register a new user (Legacy - use role-specific endpoints)',
+  })
   async register(@Body() registerDto: RegisterDto) {
     const result = await this.authService.register(registerDto);
     return {
@@ -162,8 +167,12 @@ export class AuthController {
   @Post('resend-verification')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Resend email verification code' })
-  async resendVerificationEmail(@Body() resendVerificationDto: ResendVerificationDto) {
-    const result = await this.authService.resendVerificationEmail(resendVerificationDto.email);
+  async resendVerificationEmail(
+    @Body() resendVerificationDto: ResendVerificationDto,
+  ) {
+    const result = await this.authService.resendVerificationEmail(
+      resendVerificationDto.email,
+    );
     return {
       success: true,
       ...result,
@@ -185,7 +194,9 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Resend verification OTP' })
   async resendOtp(@Body() resendOtpDto: ResendOtpDto) {
-    const result = await this.authService.resendVerificationEmail(resendOtpDto.email);
+    const result = await this.authService.resendVerificationEmail(
+      resendOtpDto.email,
+    );
     return {
       success: true,
       ...result,
@@ -196,7 +207,9 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Request password reset OTP' })
   async forgotPasswordOtp(@Body() forgotPasswordDto: ForgotPasswordDto) {
-    const result = await this.authService.forgotPasswordWithOtp(forgotPasswordDto.email);
+    const result = await this.authService.forgotPasswordWithOtp(
+      forgotPasswordDto.email,
+    );
     return {
       success: true,
       ...result,

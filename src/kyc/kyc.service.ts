@@ -2,7 +2,6 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -25,7 +24,9 @@ export class KycService {
    * Check if a role requires KYC verification
    */
   static requiresKyc(role: UserRole): boolean {
-    return [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(role);
+    return [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(
+      role,
+    );
   }
 
   /**
@@ -168,7 +169,8 @@ export class KycService {
     } else if (verifyKycDto.status === KycStatus.REJECTED) {
       user.kycRejectedAt = new Date();
       user.kycVerifiedAt = undefined;
-      user.kycRejectionReason = verifyKycDto.rejectionReason || 'Documents did not meet requirements';
+      user.kycRejectionReason =
+        verifyKycDto.rejectionReason || 'Documents did not meet requirements';
     }
 
     await this.userRepository.save(user);

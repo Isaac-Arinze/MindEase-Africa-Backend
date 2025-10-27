@@ -1,4 +1,11 @@
-import { IsEnum, IsString, IsOptional, IsDateString, IsArray, ValidateNested } from 'class-validator';
+import {
+  IsEnum,
+  IsString,
+  IsOptional,
+  IsDateString,
+  IsArray,
+  ValidateNested,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { DocumentType } from '../entities/kyc-document.entity';

@@ -1,6 +1,8 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateKycDocumentsTable1729900000001 implements MigrationInterface {
+export class CreateKycDocumentsTable1729900000001
+  implements MigrationInterface
+{
   name = 'CreateKycDocumentsTable1729900000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -24,12 +26,14 @@ export class CreateKycDocumentsTable1729900000001 implements MigrationInterface 
       `);
       console.log('✅ Created kyc_documents_documenttype_enum type');
     } else {
-      console.log('ℹ️  kyc_documents_documenttype_enum type already exists, skipping');
+      console.log(
+        'ℹ️  kyc_documents_documenttype_enum type already exists, skipping',
+      );
     }
 
     // Check if table already exists
     const tableExists = await queryRunner.hasTable('kyc_documents');
-    
+
     if (!tableExists) {
       // Create kyc_documents table
       await queryRunner.query(`

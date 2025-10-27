@@ -88,7 +88,7 @@ export class RecreateAllTables1729800000000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE INDEX IF NOT EXISTS "IDX_users_email" ON "users" ("email")
     `);
-    
+
     await queryRunner.query(`
       CREATE INDEX IF NOT EXISTS "IDX_users_username" ON "users" ("username")
     `);
@@ -100,7 +100,9 @@ export class RecreateAllTables1729800000000 implements MigrationInterface {
     // Drop in reverse order
     await queryRunner.query(`DROP INDEX IF EXISTS "IDX_users_username"`);
     await queryRunner.query(`DROP INDEX IF EXISTS "IDX_users_email"`);
-    await queryRunner.query(`ALTER TABLE "users" DROP CONSTRAINT IF EXISTS "FK_users_profileId"`);
+    await queryRunner.query(
+      `ALTER TABLE "users" DROP CONSTRAINT IF EXISTS "FK_users_profileId"`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "users"`);
     await queryRunner.query(`DROP TABLE IF EXISTS "profiles"`);
     await queryRunner.query(`DROP TYPE IF EXISTS "public"."users_role_enum"`);

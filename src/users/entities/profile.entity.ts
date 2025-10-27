@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToOne,
-  JoinColumn,
 } from 'typeorm';
 import { User } from './user.entity';
 import type { RoleSpecificData } from '../interfaces/role-specific-data.interface';

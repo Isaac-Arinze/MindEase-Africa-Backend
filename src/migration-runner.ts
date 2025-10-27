@@ -25,8 +25,8 @@ async function runMigrations() {
       process.env.DB_HOST && process.env.DB_HOST.includes('supabase.co')
         ? { rejectUnauthorized: false }
         : process.env.NODE_ENV === 'production'
-        ? { rejectUnauthorized: false }
-        : false,
+          ? { rejectUnauthorized: false }
+          : false,
   });
 
   try {
@@ -44,4 +44,4 @@ async function runMigrations() {
   }
 }
 
-runMigrations();
+void runMigrations();

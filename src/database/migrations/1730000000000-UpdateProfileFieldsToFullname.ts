@@ -1,6 +1,8 @@
 import { MigrationInterface, QueryRunner, TableColumn } from 'typeorm';
 
-export class UpdateProfileFieldsToFullname1730000000000 implements MigrationInterface {
+export class UpdateProfileFieldsToFullname1730000000000
+  implements MigrationInterface
+{
   name = 'UpdateProfileFieldsToFullname1730000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -11,9 +13,9 @@ export class UpdateProfileFieldsToFullname1730000000000 implements MigrationInte
       return;
     }
 
-    const hasFirstName = table.columns.find(col => col.name === 'firstName');
-    const hasLastName = table.columns.find(col => col.name === 'lastName');
-    const hasFullname = table.columns.find(col => col.name === 'fullname');
+    const hasFirstName = table.columns.find((col) => col.name === 'firstName');
+    const hasLastName = table.columns.find((col) => col.name === 'lastName');
+    const hasFullname = table.columns.find((col) => col.name === 'fullname');
 
     // Add fullname column if it doesn't exist
     if (!hasFullname) {
@@ -51,13 +53,15 @@ export class UpdateProfileFieldsToFullname1730000000000 implements MigrationInte
     console.log('✅ Set fullname column to NOT NULL');
 
     // Check if bio column exists and drop it
-    const hasBio = table.columns.find(col => col.name === 'bio');
+    const hasBio = table.columns.find((col) => col.name === 'bio');
     if (hasBio) {
       await queryRunner.dropColumn('profiles', 'bio');
       console.log('✅ Dropped bio column from profiles table');
     }
 
-    console.log('✅ Migration complete: Updated profile fields to use fullname and removed bio');
+    console.log(
+      '✅ Migration complete: Updated profile fields to use fullname and removed bio',
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
@@ -113,6 +117,8 @@ export class UpdateProfileFieldsToFullname1730000000000 implements MigrationInte
       }),
     );
 
-    console.log('✅ Rollback complete: Restored firstName, lastName, and bio fields');
+    console.log(
+      '✅ Rollback complete: Restored firstName, lastName, and bio fields',
+    );
   }
 }

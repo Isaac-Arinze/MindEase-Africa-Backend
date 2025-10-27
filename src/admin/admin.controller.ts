@@ -1,7 +1,6 @@
 import {
   Controller,
   Get,
-  Post,
   Body,
   Param,
   Delete,
@@ -9,7 +8,13 @@ import {
   UseGuards,
   Query,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiResponse,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -79,7 +84,10 @@ export class AdminController {
 
   @Get('dashboard/stats')
   @ApiOperation({ summary: 'Get platform statistics (Admin only)' })
-  @ApiResponse({ status: 200, description: 'Statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Statistics retrieved successfully',
+  })
   async getDashboardStats() {
     return this.adminService.getDashboardStats();
   }
@@ -102,7 +110,9 @@ export class AdminController {
   // ========== User Search ==========
 
   @Get('search/users')
-  @ApiOperation({ summary: 'Search users by email, username, or name (Admin only)' })
+  @ApiOperation({
+    summary: 'Search users by email, username, or name (Admin only)',
+  })
   @ApiQuery({ name: 'q', required: true })
   @ApiResponse({ status: 200, description: 'Search results' })
   async searchUsers(@Query('q') query: string) {

@@ -34,7 +34,9 @@ export class RegistrationService {
    */
   validateTermsAcceptance(termsAccepted: boolean): void {
     if (!termsAccepted) {
-      throw new BadRequestException('You must accept the terms of service and privacy policy');
+      throw new BadRequestException(
+        'You must accept the terms of service and privacy policy',
+      );
     }
   }
 
@@ -125,7 +127,8 @@ export class RegistrationService {
       childrenAgeRanges: dto.caregiverData.childrenAgeRanges,
       primaryConcerns: dto.caregiverData.primaryConcerns,
       supportGroupInterest: dto.caregiverData.supportGroupInterest,
-      preferredCommunicationMethod: dto.caregiverData.preferredCommunicationMethod,
+      preferredCommunicationMethod:
+        dto.caregiverData.preferredCommunicationMethod,
       emergencyContact: dto.caregiverData.emergencyContact,
     };
 
@@ -204,7 +207,15 @@ export class RegistrationService {
    * Gets required fields based on user role
    */
   private getRequiredFieldsByRole(role: UserRole): string[] {
-    const baseFields = ['fullname', 'phone', 'dateOfBirth', 'gender', 'city', 'state', 'country'];
+    const baseFields = [
+      'fullname',
+      'phone',
+      'dateOfBirth',
+      'gender',
+      'city',
+      'state',
+      'country',
+    ];
 
     switch (role) {
       case UserRole.THERAPIST:

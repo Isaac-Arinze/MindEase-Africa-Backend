@@ -8,9 +8,13 @@ import {
   Delete,
   UseGuards,
   Query,
-  Req,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { JournalService } from './journal.service';
 import { CreateJournalDto } from './dto/create-journal.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -26,7 +30,10 @@ export class JournalController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new journal entry' })
-  @ApiResponse({ status: 201, description: 'Journal entry created successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'Journal entry created successfully',
+  })
   async create(@Body() createJournalDto: CreateJournalDto, @User() user) {
     const journal = await this.journalService.create(user, createJournalDto);
     return {
@@ -76,10 +83,7 @@ export class JournalController {
 
   @Get('stats')
   @ApiOperation({ summary: 'Get journal statistics' })
-  async getStats(
-    @User('id') userId: string,
-    @Query('days') days?: string,
-  ) {
+  async getStats(@User('id') userId: string, @Query('days') days?: string) {
     const stats = await this.journalService.getJournalStats(
       userId,
       days ? parseInt(days) : 30,
@@ -135,7 +139,11 @@ export class JournalController {
     @Body() updateJournalDto: Partial<CreateJournalDto>,
     @User('id') userId: string,
   ) {
-    const journal = await this.journalService.update(id, userId, updateJournalDto);
+    const journal = await this.journalService.update(
+      id,
+      userId,
+      updateJournalDto,
+    );
     return {
       success: true,
       message: 'Journal entry updated successfully',

@@ -1,4 +1,10 @@
-import { IsString, IsEnum, IsArray, IsOptional, IsObject } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsArray,
+  IsOptional,
+  IsObject,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { JournalVisibility } from '../entities/journal.entity';
 

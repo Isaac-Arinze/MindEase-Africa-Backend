@@ -30,11 +30,14 @@ export class EmailService {
   private readonly fromName: string;
 
   constructor(private configService: ConfigService) {
-    this.fromAddress = this.configService.get<string>('MAIL_FROM') || 'noreply@mindease.africa';
-    this.fromName = this.configService.get<string>('MAIL_FROM_NAME') || 'MindEase Africa';
+    this.fromAddress =
+      this.configService.get<string>('MAIL_FROM') || 'noreply@mindease.africa';
+    this.fromName =
+      this.configService.get<string>('MAIL_FROM_NAME') || 'MindEase Africa';
 
     this.transporter = nodemailer.createTransport({
-      host: this.configService.get<string>('SMTP_HOST') || 'smtp-relay.brevo.com',
+      host:
+        this.configService.get<string>('SMTP_HOST') || 'smtp-relay.brevo.com',
       port: this.configService.get<number>('SMTP_PORT') || 587,
       secure: this.configService.get<boolean>('SMTP_SECURE') || false,
       auth: {
@@ -49,7 +52,7 @@ export class EmailService {
     });
 
     // Verify SMTP connection on startup
-    this.verifyConnection();
+    void this.verifyConnection();
   }
 
   /**
@@ -61,7 +64,9 @@ export class EmailService {
       this.logger.log('✅ SMTP connection verified successfully');
     } catch (error) {
       this.logger.error('❌ SMTP connection failed:', error.message);
-      this.logger.warn('Email sending may not work. Please check your SMTP configuration.');
+      this.logger.warn(
+        'Email sending may not work. Please check your SMTP configuration.',
+      );
     }
   }
 
@@ -80,9 +85,11 @@ export class EmailService {
 
     try {
       const info = await this.transporter.sendMail(mailOptions);
-      
+
       if (this.configService.get<boolean>('ENABLE_EMAIL_LOGGING')) {
-        this.logger.log(`✅ Email sent to ${options.to} | Subject: ${options.subject} | MessageID: ${info.messageId}`);
+        this.logger.log(
+          `✅ Email sent to ${options.to} | Subject: ${options.subject} | MessageID: ${info.messageId}`,
+        );
       }
 
       return {
@@ -90,8 +97,11 @@ export class EmailService {
         messageId: info.messageId,
       };
     } catch (error) {
-      this.logger.error(`❌ Failed to send email to ${options.to}:`, error.message);
-      
+      this.logger.error(
+        `❌ Failed to send email to ${options.to}:`,
+        error.message,
+      );
+
       return {
         success: false,
         error: error.message,
@@ -122,7 +132,10 @@ export class EmailService {
     firstName?: string,
   ): Promise<EmailResult> {
     const resetUrl = `${this.configService.get<string>('FRONTEND_URL')}/reset-password?token=${resetToken}`;
-    const { html, text } = passwordResetEmailTemplate(firstName || 'User', resetUrl);
+    const { html, text } = passwordResetEmailTemplate(
+      firstName || 'User',
+      resetUrl,
+    );
 
     return this.sendEmail({
       to: email,
@@ -141,7 +154,10 @@ export class EmailService {
     firstName?: string,
   ): Promise<EmailResult> {
     const verificationUrl = `${this.configService.get<string>('FRONTEND_URL')}/verify-email?token=${verificationToken}`;
-    const { html, text } = verificationEmailTemplate(firstName || 'User', verificationUrl);
+    const { html, text } = verificationEmailTemplate(
+      firstName || 'User',
+      verificationUrl,
+    );
 
     return this.sendEmail({
       to: email,

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
-import { Mood, MoodLevel } from './entities/mood.entity';
+import { Mood } from './entities/mood.entity';
 import { CreateMoodDto } from './dto/create-mood.dto';
 import { User } from '../users/entities/user.entity';
 
@@ -66,9 +66,10 @@ export class MoodService {
     });
 
     const totalEntries = moods.length;
-    const averageMood = totalEntries > 0
-      ? moods.reduce((sum, mood) => sum + mood.level, 0) / totalEntries
-      : 0;
+    const averageMood =
+      totalEntries > 0
+        ? moods.reduce((sum, mood) => sum + mood.level, 0) / totalEntries
+        : 0;
 
     const moodCounts = moods.reduce((acc, mood) => {
       acc[mood.level] = (acc[mood.level] || 0) + 1;
@@ -103,14 +104,22 @@ export class MoodService {
     // Calculate daily averages
     const trends = Object.entries(dailyMoods).map(([date, dayMoods]) => ({
       date,
-      averageMood: (dayMoods as Mood[]).reduce((sum: number, mood: Mood) => sum + mood.level, 0) / (dayMoods as Mood[]).length,
+      averageMood:
+        (dayMoods as Mood[]).reduce(
+          (sum: number, mood: Mood) => sum + mood.level,
+          0,
+        ) / (dayMoods as Mood[]).length,
       totalEntries: (dayMoods as Mood[]).length,
     }));
 
     return trends.sort((a, b) => a.date.localeCompare(b.date));
   }
 
-  async update(id: string, userId: string, updateMoodDto: Partial<CreateMoodDto>): Promise<Mood> {
+  async update(
+    id: string,
+    userId: string,
+    updateMoodDto: Partial<CreateMoodDto>,
+  ): Promise<Mood> {
     const mood = await this.findOne(id, userId);
 
     Object.assign(mood, updateMoodDto);

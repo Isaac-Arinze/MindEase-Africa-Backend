@@ -18,12 +18,14 @@ async function bootstrap() {
   try {
     // Check if admin already exists
     const existingAdmin = await usersService.findByEmail('admin@mindease.com');
-    
+
     if (existingAdmin) {
       console.log('⚠️  Admin user already exists!');
       console.log('Email:', existingAdmin.email);
       console.log('Role:', existingAdmin.role);
-      console.log('\nTo reset password, delete the user first or use a different email.\n');
+      console.log(
+        '\nTo reset password, delete the user first or use a different email.\n',
+      );
       await app.close();
       return;
     }
@@ -65,7 +67,6 @@ async function bootstrap() {
     console.log('2. Manage KYC at GET /api/kyc/pending');
     console.log('3. Verify users at POST /api/kyc/verify');
     console.log('4. Manage users at GET /api/users\n');
-
   } catch (error) {
     console.error('❌ Error creating admin user:', error.message);
     throw error;

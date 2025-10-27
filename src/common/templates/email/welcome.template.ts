@@ -71,7 +71,8 @@ function getRoleSpecificContent(role: UserRole) {
   switch (role) {
     case UserRole.USER:
       return {
-        greeting: "We're here to support your mental health and wellness journey.",
+        greeting:
+          "We're here to support your mental health and wellness journey.",
         title: 'What You Can Do Now:',
         features: `
           <ul style="color: #166534; font-size: 14px; line-height: 1.8; margin: 10px 0 0 20px;">
@@ -82,7 +83,8 @@ function getRoleSpecificContent(role: UserRole) {
             <li>Track your wellness journey with our tools</li>
           </ul>
         `,
-        nextSteps: 'Start by completing your profile to help us provide you with the best experience tailored to your needs.',
+        nextSteps:
+          'Start by completing your profile to help us provide you with the best experience tailored to your needs.',
         additionalInfo: `
           <div style="background-color: #eff6ff; padding: 15px; border-radius: 6px; margin-top: 20px;">
             <p style="margin: 0; color: #1e40af; font-size: 14px;">
@@ -94,7 +96,8 @@ function getRoleSpecificContent(role: UserRole) {
 
     case UserRole.THERAPIST:
       return {
-        greeting: "We're excited to have you join our network of mental health professionals.",
+        greeting:
+          "We're excited to have you join our network of mental health professionals.",
         title: 'Your Professional Dashboard Awaits:',
         features: `
           <ul style="color: #166534; font-size: 14px; line-height: 1.8; margin: 10px 0 0 20px;">
@@ -106,7 +109,8 @@ function getRoleSpecificContent(role: UserRole) {
             <li>Join our professional community and resources</li>
           </ul>
         `,
-        nextSteps: 'Please complete your professional profile including your license verification. Our team will review your credentials within 24-48 hours.',
+        nextSteps:
+          'Please complete your professional profile including your license verification. Our team will review your credentials within 24-48 hours.',
         additionalInfo: `
           <div style="background-color: #fef3c7; padding: 15px; border-radius: 6px; margin-top: 20px;">
             <p style="margin: 0; color: #92400e; font-size: 14px;">
@@ -130,7 +134,8 @@ function getRoleSpecificContent(role: UserRole) {
             <li>Connect with other parents and caregivers</li>
           </ul>
         `,
-        nextSteps: 'Complete your profile with information about your child(ren) to get personalized recommendations and connect with the right support.',
+        nextSteps:
+          'Complete your profile with information about your child(ren) to get personalized recommendations and connect with the right support.',
         additionalInfo: `
           <div style="background-color: #fce7f3; padding: 15px; border-radius: 6px; margin-top: 20px;">
             <p style="margin: 0; color: #831843; font-size: 14px;">
@@ -142,7 +147,8 @@ function getRoleSpecificContent(role: UserRole) {
 
     case UserRole.NGO:
       return {
-        greeting: "We're thrilled to partner with your organization in advancing mental health across Africa.",
+        greeting:
+          "We're thrilled to partner with your organization in advancing mental health across Africa.",
         title: 'Organization Dashboard Features:',
         features: `
           <ul style="color: #166534; font-size: 14px; line-height: 1.8; margin: 10px 0 0 20px;">
@@ -154,7 +160,8 @@ function getRoleSpecificContent(role: UserRole) {
             <li>Publish events and initiatives</li>
           </ul>
         `,
-        nextSteps: 'Set up your organization profile and add team members to start coordinating your mental health initiatives.',
+        nextSteps:
+          'Set up your organization profile and add team members to start coordinating your mental health initiatives.',
         additionalInfo: `
           <div style="background-color: #f0f9ff; padding: 15px; border-radius: 6px; margin-top: 20px;">
             <p style="margin: 0; color: #075985; font-size: 14px;">

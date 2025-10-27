@@ -6,14 +6,14 @@ export class CreateMoodDto {
   @ApiProperty({
     example: 4,
     enum: MoodLevel,
-    description: 'Mood level from 1 (very bad) to 5 (very good)'
+    description: 'Mood level from 1 (very bad) to 5 (very good)',
   })
   @IsEnum(MoodLevel)
   level: MoodLevel;
 
   @ApiProperty({
     example: 'Feeling great after morning meditation',
-    required: false
+    required: false,
   })
   @IsOptional()
   @IsString()
@@ -22,7 +22,7 @@ export class CreateMoodDto {
   @ApiProperty({
     example: ['work stress', 'lack of sleep'],
     required: false,
-    type: [String]
+    type: [String],
   })
   @IsOptional()
   @IsArray()
@@ -32,7 +32,7 @@ export class CreateMoodDto {
   @ApiProperty({
     example: ['meditation', 'exercise', 'talked to friend'],
     required: false,
-    type: [String]
+    type: [String],
   })
   @IsOptional()
   @IsArray()

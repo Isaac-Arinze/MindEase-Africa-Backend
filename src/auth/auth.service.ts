@@ -40,17 +40,23 @@ export class AuthService {
   async register(registerDto: RegisterDto) {
     // Block admin registration via public endpoint
     if (registerDto.role === UserRole.ADMIN) {
-      throw new BadRequestException('Admin accounts cannot be created via public registration. Please contact system administrator.');
+      throw new BadRequestException(
+        'Admin accounts cannot be created via public registration. Please contact system administrator.',
+      );
     }
 
     // Check if email exists
-    const existingEmail = await this.usersService.findByEmail(registerDto.email);
+    const existingEmail = await this.usersService.findByEmail(
+      registerDto.email,
+    );
     if (existingEmail) {
       throw new ConflictException('Email already registered');
     }
 
     // Check if username exists
-    const existingUsername = await this.usersService.findByUsername(registerDto.username);
+    const existingUsername = await this.usersService.findByUsername(
+      registerDto.username,
+    );
     if (existingUsername) {
       throw new ConflictException('Username already taken');
     }
@@ -72,10 +78,15 @@ export class AuthService {
     });
 
     // Generate OTP (6-digit code, expires in 10 minutes)
-    const { otp, hashedOtp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
+    const { otp, hashedOtp, expiryDate } =
+      this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP to user
-    await this.usersService.updateVerificationOtp(user.id, hashedOtp, expiryDate);
+    await this.usersService.updateVerificationOtp(
+      user.id,
+      hashedOtp,
+      expiryDate,
+    );
 
     // Send OTP verification email
     try {
@@ -94,7 +105,8 @@ export class AuthService {
 
     return {
       user: this.sanitizeUser(user),
-      message: 'Registration successful. Please check your email for the verification code.',
+      message:
+        'Registration successful. Please check your email for the verification code.',
       requiresVerification: true,
     };
   }
@@ -103,7 +115,8 @@ export class AuthService {
    * Register Individual user
    */
   async registerIndividual(dto: RegisterIndividualDto) {
-    const registrationData = this.registrationService.processIndividualRegistration(dto);
+    const registrationData =
+      this.registrationService.processIndividualRegistration(dto);
     return this.processRegistration(registrationData);
   }
 
@@ -119,7 +132,8 @@ export class AuthService {
       throw new ConflictException('License number already registered');
     }
 
-    const registrationData = this.registrationService.processTherapistRegistration(dto);
+    const registrationData =
+      this.registrationService.processTherapistRegistration(dto);
     return this.processRegistration(registrationData);
   }
 
@@ -127,7 +141,8 @@ export class AuthService {
    * Register Caregiver user
    */
   async registerCaregiver(dto: RegisterCaregiverDto) {
-    const registrationData = this.registrationService.processCaregiverRegistration(dto);
+    const registrationData =
+      this.registrationService.processCaregiverRegistration(dto);
     return this.processRegistration(registrationData);
   }
 
@@ -136,14 +151,18 @@ export class AuthService {
    */
   async registerNgo(dto: RegisterNgoDto) {
     // Check if registration number is unique
-    const existingRegistration = await this.usersService.findByRegistrationNumber(
-      dto.ngoData.registrationNumber,
-    );
+    const existingRegistration =
+      await this.usersService.findByRegistrationNumber(
+        dto.ngoData.registrationNumber,
+      );
     if (existingRegistration) {
-      throw new ConflictException('Organization registration number already exists');
+      throw new ConflictException(
+        'Organization registration number already exists',
+      );
     }
 
-    const registrationData = this.registrationService.processNgoRegistration(dto);
+    const registrationData =
+      this.registrationService.processNgoRegistration(dto);
     return this.processRegistration(registrationData);
   }
 
@@ -152,13 +171,17 @@ export class AuthService {
    */
   private async processRegistration(registrationData: any) {
     // Check if email exists
-    const existingEmail = await this.usersService.findByEmail(registrationData.email);
+    const existingEmail = await this.usersService.findByEmail(
+      registrationData.email,
+    );
     if (existingEmail) {
       throw new ConflictException('Email already registered');
     }
 
     // Check if username exists
-    const existingUsername = await this.usersService.findByUsername(registrationData.username);
+    const existingUsername = await this.usersService.findByUsername(
+      registrationData.username,
+    );
     if (existingUsername) {
       throw new ConflictException('Username already taken');
     }
@@ -167,10 +190,11 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(registrationData.password, 12);
 
     // Calculate profile completion
-    const completionPercentage = this.registrationService.calculateProfileCompletion(
-      registrationData.profile,
-      registrationData.role,
-    );
+    const completionPercentage =
+      this.registrationService.calculateProfileCompletion(
+        registrationData.profile,
+        registrationData.role,
+      );
 
     // Create user with profile (without verification token)
     const user = await this.usersService.createWithVerification({
@@ -187,10 +211,15 @@ export class AuthService {
     });
 
     // Generate OTP (6-digit code, expires in 10 minutes)
-    const { otp, hashedOtp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
+    const { otp, hashedOtp, expiryDate } =
+      this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP to user
-    await this.usersService.updateVerificationOtp(user.id, hashedOtp, expiryDate);
+    await this.usersService.updateVerificationOtp(
+      user.id,
+      hashedOtp,
+      expiryDate,
+    );
 
     // Send OTP verification email
     try {
@@ -209,7 +238,8 @@ export class AuthService {
 
     return {
       user: this.sanitizeUser(user),
-      message: 'Registration successful. Please check your email for the verification code.',
+      message:
+        'Registration successful. Please check your email for the verification code.',
       requiresVerification: true,
     };
   }
@@ -228,7 +258,9 @@ export class AuthService {
 
     // Check if email is verified
     if (!user.isVerified) {
-      throw new UnauthorizedException('Please verify your email address before logging in');
+      throw new UnauthorizedException(
+        'Please verify your email address before logging in',
+      );
     }
 
     // Verify password
@@ -303,7 +335,9 @@ export class AuthService {
     const user = await this.usersService.findByEmail(forgotPasswordDto.email);
     if (!user) {
       // Don't reveal if email exists or not for security
-      return { message: 'If the email exists, a password reset link has been sent.' };
+      return {
+        message: 'If the email exists, a password reset link has been sent.',
+      };
     }
 
     // Generate password reset token
@@ -316,14 +350,20 @@ export class AuthService {
     // Send email (if email service is available)
     try {
       const emailService = new EmailService(this.configService);
-      await emailService.sendPasswordResetEmail(user.email, resetToken, user.profile?.fullname?.split(' ')[0]);
+      await emailService.sendPasswordResetEmail(
+        user.email,
+        resetToken,
+        user.profile?.fullname?.split(' ')[0],
+      );
       console.log(`✅ Password reset email sent to ${user.email}`);
     } catch (error) {
       console.error('❌ Failed to send password reset email:', error);
       console.log(`🔑 RESET TOKEN for ${user.email}: ${resetToken}`);
     }
 
-    return { message: 'If the email exists, a password reset link has been sent.' };
+    return {
+      message: 'If the email exists, a password reset link has been sent.',
+    };
   }
 
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
@@ -386,10 +426,15 @@ export class AuthService {
     }
 
     // Generate new OTP
-    const { otp, hashedOtp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
+    const { otp, hashedOtp, expiryDate } =
+      this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP
-    await this.usersService.updateVerificationOtp(user.id, hashedOtp, expiryDate);
+    await this.usersService.updateVerificationOtp(
+      user.id,
+      hashedOtp,
+      expiryDate,
+    );
 
     // Send OTP email
     try {
@@ -415,14 +460,19 @@ export class AuthService {
   async verifyEmailWithOtp(otp: string) {
     // Find user by OTP
     const user = await this.usersService.findByVerificationOtp(otp);
-    
+
     if (!user) {
       throw new BadRequestException('Invalid verification code');
     }
 
     // Check if OTP expired
-    if (!user.verificationOtpExpiry || user.verificationOtpExpiry < new Date()) {
-      throw new BadRequestException('Verification code has expired. Please request a new one.');
+    if (
+      !user.verificationOtpExpiry ||
+      user.verificationOtpExpiry < new Date()
+    ) {
+      throw new BadRequestException(
+        'Verification code has expired. Please request a new one.',
+      );
     }
 
     // Mark user as verified and clear OTP
@@ -450,14 +500,15 @@ export class AuthService {
    */
   async forgotPasswordWithOtp(email: string) {
     const user = await this.usersService.findByEmail(email);
-    
+
     if (!user) {
       // Don't reveal if email exists
       return { message: 'If the email exists, a reset code has been sent.' };
     }
 
     // Generate OTP
-    const { otp, hashedOtp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
+    const { otp, hashedOtp, expiryDate } =
+      this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP
     await this.usersService.updateResetOtp(user.id, hashedOtp, expiryDate);
@@ -486,14 +537,16 @@ export class AuthService {
   async resetPasswordWithOtp(otp: string, newPassword: string) {
     // Find user by OTP
     const user = await this.usersService.findByResetOtp(otp);
-    
+
     if (!user) {
       throw new BadRequestException('Invalid reset code');
     }
 
     // Check if OTP expired
     if (!user.resetOtpExpiry || user.resetOtpExpiry < new Date()) {
-      throw new BadRequestException('Reset code has expired. Please request a new one.');
+      throw new BadRequestException(
+        'Reset code has expired. Please request a new one.',
+      );
     }
 
     // Hash new password

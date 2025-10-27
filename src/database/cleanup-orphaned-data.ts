@@ -4,7 +4,9 @@ import { Mood } from '../mood/entities/mood.entity';
 import { Journal } from '../journal/entities/journal.entity';
 import { Profile } from '../users/entities/profile.entity';
 
-export async function cleanupOrphanedData(dataSource: DataSource): Promise<void> {
+export async function cleanupOrphanedData(
+  dataSource: DataSource,
+): Promise<void> {
   console.log('Starting cleanup of orphaned data...');
 
   try {
@@ -35,7 +37,9 @@ export async function cleanupOrphanedData(dataSource: DataSource): Promise<void>
         .where('userId NOT IN (SELECT id FROM users)')
         .execute();
 
-      console.log(`Deleted ${journalsDeleted.affected} orphaned journal records`);
+      console.log(
+        `Deleted ${journalsDeleted.affected} orphaned journal records`,
+      );
 
       // Check if profiles table has userId column
       const profileColumns = await dataSource.query(`
@@ -44,7 +48,9 @@ export async function cleanupOrphanedData(dataSource: DataSource): Promise<void>
       `);
 
       if (profileColumns.length > 0) {
-        const userColumn = profileColumns.find(col => col.column_name.includes('user'));
+        const userColumn = profileColumns.find((col) =>
+          col.column_name.includes('user'),
+        );
         if (userColumn) {
           const profilesDeleted = await dataSource
             .createQueryBuilder()
@@ -53,7 +59,9 @@ export async function cleanupOrphanedData(dataSource: DataSource): Promise<void>
             .where(`${userColumn.column_name} NOT IN (SELECT id FROM users)`)
             .execute();
 
-          console.log(`Deleted ${profilesDeleted.affected} orphaned profile records`);
+          console.log(
+            `Deleted ${profilesDeleted.affected} orphaned profile records`,
+          );
         }
       } else {
         console.log('No user-related columns found in profiles table');
@@ -92,7 +100,10 @@ export async function cleanupOrphanedData(dataSource: DataSource): Promise<void>
     console.error('Error during cleanup:', error);
 
     // If it's a relation doesn't exist error, try to clear tables directly
-    if (error.message && error.message.includes('relation "users" does not exist')) {
+    if (
+      error.message &&
+      error.message.includes('relation "users" does not exist')
+    ) {
       console.log('Users table missing, clearing all related data...');
 
       try {

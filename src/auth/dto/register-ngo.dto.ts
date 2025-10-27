@@ -104,14 +104,20 @@ class SocialMediaLinksDto {
 }
 
 class NgoDataDto {
-  @ApiProperty({ example: 'MindCare Foundation', description: 'Official organization name' })
+  @ApiProperty({
+    example: 'MindCare Foundation',
+    description: 'Official organization name',
+  })
   @IsString()
   @MinLength(3)
   @MaxLength(100)
   @IsNotEmpty()
   organizationName: string;
 
-  @ApiProperty({ example: 'NGO-NG-2020-12345', description: 'Official registration number' })
+  @ApiProperty({
+    example: 'NGO-NG-2020-12345',
+    description: 'Official registration number',
+  })
   @IsString()
   @MinLength(5)
   @MaxLength(30)
@@ -120,19 +126,31 @@ class NgoDataDto {
 
   @ApiProperty({
     example: 'Non-Profit',
-    enum: ['Non-Profit', 'Community Group', 'Foundation', 'Charity', 'Social Enterprise'],
+    enum: [
+      'Non-Profit',
+      'Community Group',
+      'Foundation',
+      'Charity',
+      'Social Enterprise',
+    ],
   })
   @IsString()
   @IsNotEmpty()
   organizationType: string;
 
-  @ApiProperty({ type: ContactPersonDto, description: 'Primary contact person details' })
+  @ApiProperty({
+    type: ContactPersonDto,
+    description: 'Primary contact person details',
+  })
   @ValidateNested()
   @Type(() => ContactPersonDto)
   @IsNotEmpty()
   contactPerson: ContactPersonDto;
 
-  @ApiProperty({ type: OrganizationContactDto, description: 'Organization contact details' })
+  @ApiProperty({
+    type: OrganizationContactDto,
+    description: 'Organization contact details',
+  })
   @ValidateNested()
   @Type(() => OrganizationContactDto)
   @IsNotEmpty()
@@ -149,7 +167,8 @@ class NgoDataDto {
   focusAreas: string[];
 
   @ApiProperty({
-    example: 'We are a non-profit organization dedicated to improving mental health awareness...',
+    example:
+      'We are a non-profit organization dedicated to improving mental health awareness...',
     description: 'Organization description (100-2000 characters)',
   })
   @IsString()
@@ -163,20 +182,32 @@ class NgoDataDto {
   @IsUrl()
   website?: string;
 
-  @ApiProperty({ example: 2015, description: 'Year organization was established', required: false })
+  @ApiProperty({
+    example: 2015,
+    description: 'Year organization was established',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   @Min(1900)
   @Max(new Date().getFullYear())
   yearEstablished?: number;
 
-  @ApiProperty({ example: 25, description: 'Number of full-time staff', required: false })
+  @ApiProperty({
+    example: 25,
+    description: 'Number of full-time staff',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)
   numberOfStaff?: number;
 
-  @ApiProperty({ example: 50, description: 'Number of volunteers', required: false })
+  @ApiProperty({
+    example: 50,
+    description: 'Number of volunteers',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)
@@ -210,17 +241,24 @@ class NgoDataDto {
 }
 
 export class RegisterNgoDto {
-  @ApiProperty({ example: 'info@ngo.org', description: 'Organization email address' })
+  @ApiProperty({
+    example: 'info@ngo.org',
+    description: 'Organization email address',
+  })
   @IsEmail({}, { message: 'Please provide a valid email address' })
   @IsNotEmpty()
   email: string;
 
-  @ApiProperty({ example: 'mindcare_foundation', description: 'Unique username for the organization' })
+  @ApiProperty({
+    example: 'mindcare_foundation',
+    description: 'Unique username for the organization',
+  })
   @IsString()
   @MinLength(3)
   @MaxLength(30)
   @Matches(/^[a-zA-Z][a-zA-Z0-9_]*$/, {
-    message: 'Username must start with a letter and contain only letters, numbers, and underscores',
+    message:
+      'Username must start with a letter and contain only letters, numbers, and underscores',
   })
   @IsNotEmpty()
   username: string;
@@ -229,7 +267,8 @@ export class RegisterNgoDto {
   @IsString()
   @MinLength(8)
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
-    message: 'Password must contain uppercase, lowercase, number, and special character',
+    message:
+      'Password must contain uppercase, lowercase, number, and special character',
   })
   @IsNotEmpty()
   password: string;

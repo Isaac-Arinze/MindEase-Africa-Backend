@@ -8,9 +8,13 @@ import {
   Delete,
   UseGuards,
   Query,
-  Req,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { MoodService } from './mood.service';
 import { CreateMoodDto } from './dto/create-mood.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -60,10 +64,7 @@ export class MoodController {
 
   @Get('stats')
   @ApiOperation({ summary: 'Get mood statistics' })
-  async getStats(
-    @User('id') userId: string,
-    @Query('days') days?: string,
-  ) {
+  async getStats(@User('id') userId: string, @Query('days') days?: string) {
     const stats = await this.moodService.getMoodStats(
       userId,
       days ? parseInt(days) : 30,

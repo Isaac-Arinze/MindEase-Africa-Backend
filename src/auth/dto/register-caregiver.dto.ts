@@ -35,10 +35,24 @@ class EmergencyContactDto {
 class CaregiverDataDto {
   @ApiProperty({
     example: 'Parent',
-    enum: ['Parent', 'Guardian', 'Grandparent', 'Foster Parent', 'Professional Caregiver', 'Other'],
+    enum: [
+      'Parent',
+      'Guardian',
+      'Grandparent',
+      'Foster Parent',
+      'Professional Caregiver',
+      'Other',
+    ],
     description: 'Relationship to the child/children',
   })
-  @IsEnum(['Parent', 'Guardian', 'Grandparent', 'Foster Parent', 'Professional Caregiver', 'Other'])
+  @IsEnum([
+    'Parent',
+    'Guardian',
+    'Grandparent',
+    'Foster Parent',
+    'Professional Caregiver',
+    'Other',
+  ])
   @IsNotEmpty()
   relationshipToChild: string;
 
@@ -70,7 +84,11 @@ class CaregiverDataDto {
   @IsString({ each: true })
   primaryConcerns: string[];
 
-  @ApiProperty({ example: true, description: 'Interest in joining support groups', required: false })
+  @ApiProperty({
+    example: true,
+    description: 'Interest in joining support groups',
+    required: false,
+  })
   @IsOptional()
   @IsBoolean()
   supportGroupInterest?: boolean;
@@ -92,7 +110,10 @@ class CaregiverDataDto {
 }
 
 export class RegisterCaregiverDto extends RegisterIndividualDto {
-  @ApiProperty({ type: CaregiverDataDto, description: 'Caregiver-specific information' })
+  @ApiProperty({
+    type: CaregiverDataDto,
+    description: 'Caregiver-specific information',
+  })
   @ValidateNested()
   @Type(() => CaregiverDataDto)
   @IsNotEmpty()

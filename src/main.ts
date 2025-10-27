@@ -48,4 +48,5 @@ async function bootstrap() {
   console.log(`🚀 Server running on http://localhost:${port}`);
   console.log(`📚 API Docs available at http://localhost:${port}/api/docs`);
 }
-bootstrap();
+
+void bootstrap();

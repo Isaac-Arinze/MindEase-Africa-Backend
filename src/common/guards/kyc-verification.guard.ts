@@ -26,10 +26,10 @@ export class KycVerificationGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     // Check if KYC check should be skipped for this endpoint
-    const skipKycCheck = this.reflector.getAllAndOverride<boolean>(SKIP_KYC_CHECK, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const skipKycCheck = this.reflector.getAllAndOverride<boolean>(
+      SKIP_KYC_CHECK,
+      [context.getHandler(), context.getClass()],
+    );
 
     if (skipKycCheck) {
       return true;
@@ -52,9 +52,11 @@ export class KycVerificationGuard implements CanActivate {
     }
 
     // Check if user's role requires KYC
-    const requiresKyc = [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(
-      user.role,
-    );
+    const requiresKyc = [
+      UserRole.THERAPIST,
+      UserRole.CAREGIVER,
+      UserRole.NGO,
+    ].includes(user.role);
 
     if (!requiresKyc) {
       // Role doesn't require KYC, allow access

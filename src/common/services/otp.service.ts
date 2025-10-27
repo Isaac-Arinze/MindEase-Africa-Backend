@@ -18,12 +18,12 @@ export class OtpService {
     // Generate cryptographically secure random number
     const randomBytes = crypto.randomBytes(4);
     const randomNumber = randomBytes.readUInt32BE(0);
-    
+
     // Convert to string and pad with zeros
     const otp = (randomNumber % Math.pow(10, length))
       .toString()
       .padStart(length, '0');
-    
+
     return otp;
   }
 
@@ -50,10 +50,7 @@ export class OtpService {
    * @returns Hashed OTP
    */
   hashOtp(otp: string): string {
-    return crypto
-      .createHash('sha256')
-      .update(otp)
-      .digest('hex');
+    return crypto.createHash('sha256').update(otp).digest('hex');
   }
 
   /**

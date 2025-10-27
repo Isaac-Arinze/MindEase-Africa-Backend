@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { UsersService } from './users.service';
 import { User, UserRole } from './entities/user.entity';
 import { Profile } from './entities/profile.entity';
+import * as bcrypt from 'bcrypt';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -63,7 +64,9 @@ describe('UsersService', () => {
 
     service = module.get<UsersService>(UsersService);
     userRepository = module.get<Repository<User>>(getRepositoryToken(User));
-    profileRepository = module.get<Repository<Profile>>(getRepositoryToken(Profile));
+    profileRepository = module.get<Repository<Profile>>(
+      getRepositoryToken(Profile),
+    );
   });
 
   it('should be defined', () => {
@@ -83,11 +86,17 @@ describe('UsersService', () => {
       };
 
       const savedUser = { ...mockUser, ...userData };
-      const savedProfile = { id: 'profile-id', ...userData.profile, user: savedUser };
+      const savedProfile = {
+        id: 'profile-id',
+        ...userData.profile,
+        user: savedUser,
+      };
 
-      mockUserRepository.manager.transaction.mockImplementation(async (callback) => {
-        return callback(mockUserRepository.manager);
-      });
+      mockUserRepository.manager.transaction.mockImplementation(
+        async (callback) => {
+          return callback(mockUserRepository.manager);
+        },
+      );
 
       mockUserRepository.manager.create.mockReturnValue(savedUser);
       mockUserRepository.manager.save
@@ -98,11 +107,14 @@ describe('UsersService', () => {
       const result = await service.create(userData);
 
       expect(mockUserRepository.manager.transaction).toHaveBeenCalled();
-      expect(mockUserRepository.manager.create).toHaveBeenCalledWith(User, expect.objectContaining({
-        email: userData.email,
-        password: userData.password,
-        role: userData.role,
-      }));
+      expect(mockUserRepository.manager.create).toHaveBeenCalledWith(
+        User,
+        expect.objectContaining({
+          email: userData.email,
+          password: userData.password,
+          role: userData.role,
+        }),
+      );
       expect(result).toEqual(savedUser);
     });
   });
@@ -146,7 +158,7 @@ describe('UsersService', () => {
   describe('updateRefreshToken', () => {
     it('should update refresh token', async () => {
       const mockHash = 'hashed-refresh-token';
-      jest.spyOn(require('bcrypt'), 'hash').mockResolvedValue(mockHash);
+      (bcrypt.hash as jest.Mock).mockResolvedValue(mockHash);
 
       await service.updateRefreshToken('user-id', 'refresh-token');
 

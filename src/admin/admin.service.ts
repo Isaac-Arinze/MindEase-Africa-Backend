@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like, In } from 'typeorm';
+import { Repository } from 'typeorm';
 import { User, UserRole } from '../users/entities/user.entity';
 import { Profile } from '../users/entities/profile.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
@@ -24,10 +24,10 @@ export class AdminService {
     isVerified?: boolean;
     isActive?: boolean;
   }) {
-    const where: any = {};
+    const where: Partial<User> = {};
 
-    if (filters.role) where.role = filters.role;
-    if (filters.kycStatus) where.kycStatus = filters.kycStatus;
+    if (filters.role) where.role = filters.role as UserRole;
+    if (filters.kycStatus) where.kycStatus = filters.kycStatus as KycStatus;
     if (filters.isVerified !== undefined) where.isVerified = filters.isVerified;
     if (filters.isActive !== undefined) where.isActive = filters.isActive;
 
@@ -61,7 +61,9 @@ export class AdminService {
       metadata: {
         accountAge: this.calculateAccountAge(user.createdAt),
         lastLoginDaysAgo: user.lastLogin
-          ? Math.floor((Date.now() - user.lastLogin.getTime()) / (1000 * 60 * 60 * 24))
+          ? Math.floor(
+              (Date.now() - user.lastLogin.getTime()) / (1000 * 60 * 60 * 24),
+            )
           : null,
       },
     };
@@ -179,12 +181,18 @@ export class AdminService {
    * Get KYC statistics
    */
   async getKycStats() {
-    const stats = await this.userRepository
+    const stats: Array<{
+      status: string;
+      role: string;
+      count: string;
+    }> = await this.userRepository
       .createQueryBuilder('user')
       .select('user.kycStatus', 'status')
       .addSelect('user.role', 'role')
       .addSelect('COUNT(*)', 'count')
-      .where('user.kycStatus != :notRequired', { notRequired: KycStatus.NOT_REQUIRED })
+      .where('user.kycStatus != :notRequired', {
+        notRequired: KycStatus.NOT_REQUIRED,
+      })
       .groupBy('user.kycStatus')
       .addGroupBy('user.role')
       .getRawMany();
@@ -241,9 +249,9 @@ export class AdminService {
    * Get therapists by KYC status
    */
   async getTherapistsByStatus(kycStatus?: string) {
-    const where: any = { role: UserRole.THERAPIST };
+    const where: Partial<User> = { role: UserRole.THERAPIST };
     if (kycStatus) {
-      where.kycStatus = kycStatus;
+      where.kycStatus = kycStatus as KycStatus;
     }
 
     const therapists = await this.userRepository.find({
@@ -281,7 +289,15 @@ export class AdminService {
    * Sanitize user data (remove sensitive fields)
    */
   private sanitizeUser(user: User) {
-    const { password, refreshToken, resetToken, verificationToken, resetOtp, verificationOtp, ...sanitized } = user;
+    const {
+      password,
+      refreshToken,
+      resetToken,
+      verificationToken,
+      resetOtp,
+      verificationOtp,
+      ...sanitized
+    } = user;
     return sanitized;
   }
 
@@ -289,6 +305,8 @@ export class AdminService {
    * Calculate account age in days
    */
   private calculateAccountAge(createdAt: Date): number {
-    return Math.floor((Date.now() - createdAt.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.floor(
+      (Date.now() - createdAt.getTime()) / (1000 * 60 * 60 * 24),
+    );
   }
 }

@@ -5,6 +5,7 @@ import { User, UserRole } from './entities/user.entity';
 import { Profile } from './entities/profile.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class UsersService {
@@ -46,10 +47,14 @@ export class UsersService {
   async createWithVerification(userData: any): Promise<User> {
     return await this.usersRepository.manager.transaction(async (manager) => {
       // Determine KYC status based on role
-      const requiresKyc = [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(
-        userData.role,
-      );
-      const kycStatus = requiresKyc ? KycStatus.PENDING : KycStatus.NOT_REQUIRED;
+      const requiresKyc = [
+        UserRole.THERAPIST,
+        UserRole.CAREGIVER,
+        UserRole.NGO,
+      ].includes(userData.role);
+      const kycStatus = requiresKyc
+        ? KycStatus.PENDING
+        : KycStatus.NOT_REQUIRED;
 
       const user = manager.create(User, {
         email: userData.email,
@@ -106,21 +111,29 @@ export class UsersService {
     const profiles = await this.profilesRepository
       .createQueryBuilder('profile')
       .leftJoinAndSelect('profile.user', 'user')
-      .where("profile.\"roleSpecificData\"->>'licenseNumber' = :licenseNumber", {
-        licenseNumber,
-      })
+      .where(
+        'profile."roleSpecificData"->>\'licenseNumber\' = :licenseNumber',
+        {
+          licenseNumber,
+        },
+      )
       .getOne();
 
     return profiles?.user || null;
   }
 
-  async findByRegistrationNumber(registrationNumber: string): Promise<User | null> {
+  async findByRegistrationNumber(
+    registrationNumber: string,
+  ): Promise<User | null> {
     const profiles = await this.profilesRepository
       .createQueryBuilder('profile')
       .leftJoinAndSelect('profile.user', 'user')
-      .where("profile.\"roleSpecificData\"->>'registrationNumber' = :registrationNumber", {
-        registrationNumber,
-      })
+      .where(
+        'profile."roleSpecificData"->>\'registrationNumber\' = :registrationNumber',
+        {
+          registrationNumber,
+        },
+      )
       .getOne();
 
     return profiles?.user || null;
@@ -149,13 +162,13 @@ export class UsersService {
     // Since we're storing hashed tokens, we need to find all users with reset tokens and compare
     const users = await this.usersRepository.find({
       where: {
-        resetToken: Not(IsNull())
+        resetToken: Not(IsNull()),
       },
       relations: ['profile'],
     });
 
     for (const user of users) {
-      if (user.resetToken && await bcrypt.compare(token, user.resetToken)) {
+      if (user.resetToken && (await bcrypt.compare(token, user.resetToken))) {
         return user;
       }
     }
@@ -180,13 +193,16 @@ export class UsersService {
     // Since we're storing hashed tokens, we need to find all users with verification tokens and compare
     const users = await this.usersRepository.find({
       where: {
-        verificationToken: Not(IsNull())
+        verificationToken: Not(IsNull()),
       },
       relations: ['profile'],
     });
 
     for (const user of users) {
-      if (user.verificationToken && await bcrypt.compare(token, user.verificationToken)) {
+      if (
+        user.verificationToken &&
+        (await bcrypt.compare(token, user.verificationToken))
+      ) {
         return user;
       }
     }
@@ -238,10 +254,9 @@ export class UsersService {
       relations: ['profile'],
     });
 
-    const crypto = require('crypto');
     const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
 
-    return users.find(user => user.verificationOtp === hashedOtp) || null;
+    return users.find((user) => user.verificationOtp === hashedOtp) || null;
   }
 
   async findByResetOtp(otp: string): Promise<User | null> {
@@ -252,10 +267,9 @@ export class UsersService {
       relations: ['profile'],
     });
 
-    const crypto = require('crypto');
     const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
 
-    return users.find(user => user.resetOtp === hashedOtp) || null;
+    return users.find((user) => user.resetOtp === hashedOtp) || null;
   }
 
   async clearVerificationOtp(userId: string): Promise<void> {
@@ -272,7 +286,10 @@ export class UsersService {
     });
   }
 
-  async updateVerificationToken(userId: string, verificationToken: string): Promise<void> {
+  async updateVerificationToken(
+    userId: string,
+    verificationToken: string,
+  ): Promise<void> {
     await this.usersRepository.update(userId, {
       verificationToken: verificationToken,
     });
@@ -292,7 +309,7 @@ export class UsersService {
 
     await this.profilesRepository.update(user.profile.id, updateData);
     const updatedProfile = await this.profilesRepository.findOne({
-      where: { id: user.profile.id }
+      where: { id: user.profile.id },
     });
     if (!updatedProfile) {
       throw new NotFoundException('Profile not found');
@@ -357,7 +374,10 @@ export class UsersService {
     await this.usersRepository.remove(user);
   }
 
-  async createProfileByUserId(userId: string, updateProfileDto: any): Promise<Profile> {
+  async createProfileByUserId(
+    userId: string,
+    updateProfileDto: any,
+  ): Promise<Profile> {
     const user = await this.findById(userId);
     if (!user) {
       throw new NotFoundException(`User with ID ${userId} not found`);

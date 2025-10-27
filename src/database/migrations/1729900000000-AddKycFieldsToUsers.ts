@@ -32,7 +32,7 @@ export class AddKycFieldsToUsers1729900000000 implements MigrationInterface {
     }
 
     // Add KYC columns to users table (only if they don't exist)
-    if (!table.columns.find(col => col.name === 'kycStatus')) {
+    if (!table.columns.find((col) => col.name === 'kycStatus')) {
       await queryRunner.query(`
         ALTER TABLE "public"."users"
         ADD COLUMN "kycStatus" "public"."users_kycstatus_enum" NOT NULL DEFAULT 'not_required'
@@ -40,7 +40,7 @@ export class AddKycFieldsToUsers1729900000000 implements MigrationInterface {
       console.log('✅ Added kycStatus column');
     }
 
-    if (!table.columns.find(col => col.name === 'kycSubmittedAt')) {
+    if (!table.columns.find((col) => col.name === 'kycSubmittedAt')) {
       await queryRunner.query(`
         ALTER TABLE "public"."users"
         ADD COLUMN "kycSubmittedAt" TIMESTAMP
@@ -48,7 +48,7 @@ export class AddKycFieldsToUsers1729900000000 implements MigrationInterface {
       console.log('✅ Added kycSubmittedAt column');
     }
 
-    if (!table.columns.find(col => col.name === 'kycVerifiedAt')) {
+    if (!table.columns.find((col) => col.name === 'kycVerifiedAt')) {
       await queryRunner.query(`
         ALTER TABLE "public"."users"
         ADD COLUMN "kycVerifiedAt" TIMESTAMP
@@ -56,7 +56,7 @@ export class AddKycFieldsToUsers1729900000000 implements MigrationInterface {
       console.log('✅ Added kycVerifiedAt column');
     }
 
-    if (!table.columns.find(col => col.name === 'kycRejectedAt')) {
+    if (!table.columns.find((col) => col.name === 'kycRejectedAt')) {
       await queryRunner.query(`
         ALTER TABLE "public"."users"
         ADD COLUMN "kycRejectedAt" TIMESTAMP
@@ -64,7 +64,7 @@ export class AddKycFieldsToUsers1729900000000 implements MigrationInterface {
       console.log('✅ Added kycRejectedAt column');
     }
 
-    if (!table.columns.find(col => col.name === 'kycRejectionReason')) {
+    if (!table.columns.find((col) => col.name === 'kycRejectionReason')) {
       await queryRunner.query(`
         ALTER TABLE "public"."users"
         ADD COLUMN "kycRejectionReason" TEXT

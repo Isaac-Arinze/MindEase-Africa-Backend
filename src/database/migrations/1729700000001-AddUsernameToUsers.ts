@@ -6,7 +6,7 @@ export class AddUsernameToUsers1729700000001 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Check if username column exists
     const table = await queryRunner.getTable('users');
-    const hasUsername = table?.columns.find(col => col.name === 'username');
+    const hasUsername = table?.columns.find((col) => col.name === 'username');
 
     if (!hasUsername) {
       // Add username column

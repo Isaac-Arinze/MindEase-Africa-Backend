@@ -6,10 +6,16 @@ export class AddOtpFields1729700000003 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Check if columns exist before adding
     const table = await queryRunner.getTable('users');
-    const hasVerificationOtp = table?.columns.find(col => col.name === 'verificationOtp');
-    const hasVerificationOtpExpiry = table?.columns.find(col => col.name === 'verificationOtpExpiry');
-    const hasResetOtp = table?.columns.find(col => col.name === 'resetOtp');
-    const hasResetOtpExpiry = table?.columns.find(col => col.name === 'resetOtpExpiry');
+    const hasVerificationOtp = table?.columns.find(
+      (col) => col.name === 'verificationOtp',
+    );
+    const hasVerificationOtpExpiry = table?.columns.find(
+      (col) => col.name === 'verificationOtpExpiry',
+    );
+    const hasResetOtp = table?.columns.find((col) => col.name === 'resetOtp');
+    const hasResetOtpExpiry = table?.columns.find(
+      (col) => col.name === 'resetOtpExpiry',
+    );
 
     // Add verification OTP field
     if (!hasVerificationOtp) {

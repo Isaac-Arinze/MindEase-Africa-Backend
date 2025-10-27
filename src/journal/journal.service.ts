@@ -12,7 +12,10 @@ export class JournalService {
     private journalRepository: Repository<Journal>,
   ) {}
 
-  async create(user: User, createJournalDto: CreateJournalDto): Promise<Journal> {
+  async create(
+    user: User,
+    createJournalDto: CreateJournalDto,
+  ): Promise<Journal> {
     const journal = this.journalRepository.create({
       ...createJournalDto,
       user,
@@ -21,7 +24,10 @@ export class JournalService {
     return this.journalRepository.save(journal);
   }
 
-  async findAll(userId: string, visibility?: JournalVisibility): Promise<Journal[]> {
+  async findAll(
+    userId: string,
+    visibility?: JournalVisibility,
+  ): Promise<Journal[]> {
     const whereConditions: any = { user: { id: userId } };
 
     if (visibility) {
@@ -112,8 +118,8 @@ export class JournalService {
 
     // Get all unique tags
     const allTags = journals
-      .filter(j => j.tags && j.tags.length > 0)
-      .flatMap(j => j.tags);
+      .filter((j) => j.tags && j.tags.length > 0)
+      .flatMap((j) => j.tags);
 
     const tagCounts = allTags.reduce((acc, tag) => {
       acc[tag] = (acc[tag] || 0) + 1;
@@ -150,7 +156,10 @@ export class JournalService {
     await this.journalRepository.remove(journal);
   }
 
-  async getRecentJournals(userId: string, limit: number = 10): Promise<Journal[]> {
+  async getRecentJournals(
+    userId: string,
+    limit: number = 10,
+  ): Promise<Journal[]> {
     return this.journalRepository.find({
       where: { user: { id: userId } },
       order: { createdAt: 'DESC' },

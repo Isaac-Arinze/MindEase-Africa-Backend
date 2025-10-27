@@ -10,7 +10,6 @@ import {
   ValidateNested,
   IsNotEmpty,
   IsOptional,
-  IsUrl,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -35,7 +34,10 @@ class QualificationDto {
 }
 
 class TherapistDataDto {
-  @ApiProperty({ example: 'PSY-NG-12345', description: 'Professional license number' })
+  @ApiProperty({
+    example: 'PSY-NG-12345',
+    description: 'Professional license number',
+  })
   @IsString()
   @MinLength(5)
   @MaxLength(20)
@@ -80,12 +82,17 @@ class TherapistDataDto {
   qualifications: QualificationDto[];
 
   @ApiProperty({
-    example: 'Experienced clinical psychologist specializing in cognitive behavioral therapy...',
+    example:
+      'Experienced clinical psychologist specializing in cognitive behavioral therapy...',
     description: 'Professional biography (100-1000 characters)',
   })
   @IsString()
-  @MinLength(100, { message: 'Professional bio must be at least 100 characters' })
-  @MaxLength(1000, { message: 'Professional bio cannot exceed 1000 characters' })
+  @MinLength(100, {
+    message: 'Professional bio must be at least 100 characters',
+  })
+  @MaxLength(1000, {
+    message: 'Professional bio cannot exceed 1000 characters',
+  })
   @IsNotEmpty()
   professionalBio: string;
 
@@ -99,7 +106,11 @@ class TherapistDataDto {
   @IsString()
   clinicAddress?: string;
 
-  @ApiProperty({ example: 15000, description: 'Consultation fee in local currency', required: false })
+  @ApiProperty({
+    example: 15000,
+    description: 'Consultation fee in local currency',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)
@@ -127,7 +138,10 @@ class TherapistDataDto {
 }
 
 export class RegisterTherapistDto extends RegisterIndividualDto {
-  @ApiProperty({ type: TherapistDataDto, description: 'Therapist-specific professional information' })
+  @ApiProperty({
+    type: TherapistDataDto,
+    description: 'Therapist-specific professional information',
+  })
   @ValidateNested()
   @Type(() => TherapistDataDto)
   @IsNotEmpty()

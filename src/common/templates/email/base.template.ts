@@ -137,11 +137,15 @@ export const baseEmailTemplate = (data: EmailTemplateData): string => {
       
       ${content}
 
-      ${ctaText && ctaUrl ? `
+      ${
+        ctaText && ctaUrl
+          ? `
       <div style="text-align: center;">
         <a href="${ctaUrl}" class="cta-button">${ctaText}</a>
       </div>
-      ` : ''}
+      `
+          : ''
+      }
 
       ${footerText || ''}
 
