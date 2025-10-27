@@ -5,7 +5,7 @@ export const User = createParamDecorator(
   (
     data: keyof UserEntity | undefined,
     ctx: ExecutionContext,
-  ): UserEntity | any => {
+  ): UserEntity | UserEntity[keyof UserEntity] | undefined => {
     const request = ctx.switchToHttp().getRequest();
     const user = request.user;
 
