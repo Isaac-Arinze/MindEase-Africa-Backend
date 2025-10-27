@@ -35,6 +35,7 @@ export class AuthService {
     private otpService: OtpService,
     private configService: ConfigService,
     private registrationService: RegistrationService,
+    private emailService: EmailService,
   ) {}
 
   /**
@@ -93,8 +94,7 @@ export class AuthService {
 
     // Send OTP verification email
     try {
-      const emailService = new EmailService(this.configService);
-      await emailService.sendOtpVerificationEmail(
+      await this.emailService.sendOtpVerificationEmail(
         user.email,
         otp,
         user.profile?.fullname?.split(' ')[0],
@@ -226,8 +226,7 @@ export class AuthService {
 
     // Send OTP verification email
     try {
-      const emailService = new EmailService(this.configService);
-      await emailService.sendOtpVerificationEmail(
+      await this.emailService.sendOtpVerificationEmail(
         user.email,
         otp,
         user.profile?.fullname?.split(' ')[0],
@@ -352,8 +351,7 @@ export class AuthService {
 
     // Send email (if email service is available)
     try {
-      const emailService = new EmailService(this.configService);
-      await emailService.sendPasswordResetEmail(
+      await this.emailService.sendPasswordResetEmail(
         user.email,
         resetToken,
         user.profile?.fullname?.split(' ')[0],
@@ -403,8 +401,7 @@ export class AuthService {
 
     // Send welcome email after successful verification
     try {
-      const emailService = new EmailService(this.configService);
-      await emailService.sendWelcomeEmail(
+      await this.emailService.sendWelcomeEmail(
         user.email,
         user.profile?.fullname?.split(' ')[0] || 'User',
         user.role,
@@ -441,8 +438,7 @@ export class AuthService {
 
     // Send OTP email
     try {
-      const emailService = new EmailService(this.configService);
-      await emailService.sendOtpVerificationEmail(
+      await this.emailService.sendOtpVerificationEmail(
         user.email,
         otp,
         user.profile?.fullname?.split(' ')[0],
@@ -484,8 +480,7 @@ export class AuthService {
 
     // Send welcome email
     try {
-      const emailService = new EmailService(this.configService);
-      await emailService.sendWelcomeEmail(
+      await this.emailService.sendWelcomeEmail(
         user.email,
         user.profile?.fullname?.split(' ')[0] || 'User',
         user.role,
@@ -518,8 +513,7 @@ export class AuthService {
 
     // Send OTP email
     try {
-      const emailService = new EmailService(this.configService);
-      await emailService.sendOtpPasswordResetEmail(
+      await this.emailService.sendOtpPasswordResetEmail(
         user.email,
         otp,
         user.profile?.fullname?.split(' ')[0],

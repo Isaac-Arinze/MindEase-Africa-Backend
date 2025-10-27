@@ -49,6 +49,9 @@ export class EmailService {
       maxMessages: 100,
       rateDelta: 1000, // 1 second
       rateLimit: 5, // 5 emails per second
+      connectionTimeout: 10000, // 10 seconds connection timeout
+      greetingTimeout: 5000, // 5 seconds greeting timeout
+      socketTimeout: 15000, // 15 seconds socket timeout
     });
 
     // Verify SMTP connection on startup
@@ -71,6 +74,15 @@ export class EmailService {
   }
 
   /**
+   * Check if email service is properly configured
+   */
+  private isConfigured(): boolean {
+    const smtpUser = this.configService.get<string>('SMTP_USER');
+    const smtpPassword = this.configService.get<string>('SMTP_PASSWORD');
+    return !!smtpUser && !!smtpPassword;
+  }
+
+  /**
    * Send email with enhanced error handling and logging
    */
   async sendEmail(options: EmailOptions): Promise<EmailResult> {
@@ -82,6 +94,28 @@ export class EmailService {
       text: options.text || this.stripHtml(options.html),
       attachments: options.attachments,
     };
+
+    // Check if email service is configured
+    if (!this.isConfigured()) {
+      const isDev = this.configService.get<string>('NODE_ENV') === 'development';
+      if (isDev) {
+        this.logger.warn(
+          `📧 [DEV MODE] Email would be sent to ${options.to}: ${options.subject}`,
+        );
+        return {
+          success: true,
+          messageId: 'dev-mode-' + Date.now(),
+        };
+      } else {
+        this.logger.error(
+          '❌ Email service not configured. Please set SMTP credentials.',
+        );
+        return {
+          success: false,
+          error: 'Email service not configured',
+        };
+      }
+    }
 
     try {
       const info = await this.transporter.sendMail(mailOptions);
@@ -101,6 +135,18 @@ export class EmailService {
         `❌ Failed to send email to ${options.to}:`,
         error.message,
       );
+
+      // In development, don't fail the request
+      const isDev = this.configService.get<string>('NODE_ENV') === 'development';
+      if (isDev) {
+        this.logger.warn(
+          '⚠️ [DEV MODE] Continuing despite email failure',
+        );
+        return {
+          success: true,
+          messageId: 'dev-fallback-' + Date.now(),
+        };
+      }
 
       return {
         success: false,
