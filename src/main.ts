@@ -21,8 +21,7 @@ async function bootstrap() {
   // CORS
   app.enableCors({
     origin: [
-      'http://localhost:5173',
-      'http://localhost:4200',
+      'http://localhost:5173', 'https://mindease-africa-backend.onrender.com/api/docs',
       process.env.FRONTEND_URL,
     ].filter(Boolean),
     credentials: true,

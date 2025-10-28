@@ -556,6 +556,103 @@ export class AuthService {
     return { message: 'Password reset successfully' };
   }
 
+  /**
+   * Google OAuth login
+   */
+  async loginWithGoogle(googleUser: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    picture: string;
+    accessToken: string;
+  }) {
+    const { email, firstName, lastName, picture } = googleUser;
+
+    // Find user by email
+    let user = await this.usersService.findByEmail(email);
+
+    if (user) {
+      // Existing user, login
+      // Check if account is active
+      if (!user.isActive) {
+        throw new UnauthorizedException('Account is suspended');
+      }
+
+      // Since Google verified, mark as verified if not
+      if (!user.isVerified) {
+        await this.usersService.verifyUser(user.id);
+      }
+    } else {
+      // New user, create with Google data
+      const username = await this.generateUsernameFromEmail(email);
+      const fakePassword = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), 12); // Random password for OAuth users
+
+      // Create user as Individual by default
+      user = await this.usersService.createWithVerification({
+        email,
+        username,
+        password: fakePassword,
+        role: UserRole.USER,
+        verificationToken: null,
+        profile: {
+          fullname: `${firstName} ${lastName}`.trim(),
+          avatarUrl: picture,
+          // Set profile as complete since OAuth provides what we need
+          isProfileComplete: true,
+          completionPercentage: 100,
+        },
+      });
+
+      // Mark user as verified since Google did
+      await this.usersService.verifyUser(user.id);
+
+      // Send welcome email
+      try {
+        await this.emailService.sendWelcomeEmail(
+          user.email,
+          firstName,
+          user.role,
+        );
+        console.log(`✅ Welcome email sent to ${user.email} via Google OAuth`);
+      } catch (error) {
+        console.error('❌ Failed to send welcome email:', error);
+      }
+    }
+
+    // Generate tokens
+    const tokens = await this.generateTokens(user.id, user.email, user.role);
+
+    // Update refresh token and last login
+    await this.usersService.updateRefreshToken(user.id, tokens.refreshToken);
+    await this.usersService.updateLastLogin(user.id);
+
+    return {
+      user: this.sanitizeUser(user),
+      ...tokens,
+    };
+  }
+
+  /**
+   * Generate a unique username from email
+   */
+  private async generateUsernameFromEmail(email: string): Promise<string> {
+    let baseUsername = email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+    let username = baseUsername;
+    let counter = 1;
+
+    // Ensure uniqueness
+    while (true) {
+      const existingUser = await this.usersService.findByUsername(username);
+      if (!existingUser) return username;
+      username = `${baseUsername}${counter}`;
+      counter++;
+      if (counter > 100) {
+        // Fallback: generate completely random
+        username = crypto.randomBytes(8).toString('hex');
+      }
+    }
+  }
+
   private sanitizeUser(user: User) {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, refreshToken, ...sanitized } = user;

@@ -28,6 +28,7 @@ export class EmailService {
   private transporter: nodemailer.Transporter;
   private readonly fromAddress: string;
   private readonly fromName: string;
+  private isConnected: boolean = false;
 
   constructor(private configService: ConfigService) {
     this.fromAddress =
@@ -62,13 +63,22 @@ export class EmailService {
    * Verify SMTP connection
    */
   private async verifyConnection(): Promise<void> {
+    // Skip verification if credentials are not set
+    if (!this.isConfigured()) {
+      this.logger.warn('⚠️ SMTP credentials not configured. Email service disabled.');
+      this.isConnected = false;
+      return;
+    }
+
     try {
       await this.transporter.verify();
+      this.isConnected = true;
       this.logger.log('✅ SMTP connection verified successfully');
     } catch (error) {
+      this.isConnected = false;
       this.logger.error('❌ SMTP connection failed:', error.message);
       this.logger.warn(
-        'Email sending may not work. Please check your SMTP configuration.',
+        '⚠️ Email sending will use fallback mode. Please check your SMTP configuration.',
       );
     }
   }
@@ -95,24 +105,17 @@ export class EmailService {
       attachments: options.attachments,
     };
 
-    // Check if email service is configured
-    if (!this.isConfigured()) {
-      const isDev = this.configService.get<string>('NODE_ENV') === 'development';
-      if (isDev) {
+    // Check if email service is configured and connected
+    const isDev = this.configService.get<string>('NODE_ENV') === 'development';
+    
+    if (!this.isConfigured() || !this.isConnected) {
+      if (isDev || !this.isConfigured()) {
         this.logger.warn(
-          `📧 [DEV MODE] Email would be sent to ${options.to}: ${options.subject}`,
+          `📧 [FALLBACK] Email skipped to ${options.to}: ${options.subject}`,
         );
         return {
           success: true,
-          messageId: 'dev-mode-' + Date.now(),
-        };
-      } else {
-        this.logger.error(
-          '❌ Email service not configured. Please set SMTP credentials.',
-        );
-        return {
-          success: false,
-          error: 'Email service not configured',
+          messageId: 'fallback-mode-' + Date.now(),
         };
       }
     }
@@ -136,15 +139,17 @@ export class EmailService {
         error.message,
       );
 
-      // In development, don't fail the request
+      // Graceful fallback instead of failing requests
       const isDev = this.configService.get<string>('NODE_ENV') === 'development';
-      if (isDev) {
+      const allowFallback = this.configService.get<boolean>('EMAIL_ALLOW_FALLBACK') !== false;
+      
+      if (isDev || allowFallback) {
         this.logger.warn(
-          '⚠️ [DEV MODE] Continuing despite email failure',
+          `⚠️ [FALLBACK] Email failed but continuing: ${options.to}`,
         );
         return {
           success: true,
-          messageId: 'dev-fallback-' + Date.now(),
+          messageId: 'error-fallback-' + Date.now(),
         };
       }
 

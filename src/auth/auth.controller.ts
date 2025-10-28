@@ -1,4 +1,4 @@
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import { User } from '../users/entities/user.entity';
 
 interface AuthenticatedRequest extends Request {
@@ -13,6 +13,9 @@ import {
   HttpCode,
   HttpStatus,
   Req,
+  Res,
+  Get,
+  UseFilters,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
@@ -34,6 +37,7 @@ import {
 } from './dto/verify-otp.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { SkipKycCheck } from '../common/decorators/skip-kyc-check.decorator';
+import { AuthGuard } from '@nestjs/passport';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -238,5 +242,29 @@ export class AuthController {
       success: true,
       ...result,
     };
+  }
+
+  @Get('google')
+  @UseGuards(AuthGuard('google'))
+  @ApiOperation({ summary: 'Google OAuth login' })
+  async googleAuth(@Req() req) {}
+
+  @Get('google/callback')
+  @UseGuards(AuthGuard('google'))
+  @ApiOperation({ summary: 'Google OAuth callback' })
+  async googleAuthRedirect(@Req() req, @Res() res: Response) {
+    try {
+      const result = await this.authService.loginWithGoogle(req.user);
+      return res.json({
+        success: true,
+        message: 'Google authentication successful',
+        data: result,
+      });
+    } catch (error) {
+      return res.status(401).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
 }
