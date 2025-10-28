@@ -3,7 +3,6 @@ import * as crypto from 'crypto';
 
 export interface OtpResult {
   otp: string;
-  hashedOtp: string;
   expiryDate: Date;
 }
 
@@ -28,18 +27,16 @@ export class OtpService {
   }
 
   /**
-   * Generate OTP with hash and expiry
+   * Generate OTP with expiry (plain text storage)
    * @param expiryMinutes - Minutes until OTP expires (default: 10)
-   * @returns OTP, hashed OTP, and expiry date
+   * @returns OTP and expiry date
    */
   generateOtpWithExpiry(expiryMinutes: number = 10): OtpResult {
     const otp = this.generateOtp();
-    const hashedOtp = this.hashOtp(otp);
     const expiryDate = new Date(Date.now() + expiryMinutes * 60 * 1000);
 
     return {
       otp,
-      hashedOtp,
       expiryDate,
     };
   }
@@ -54,14 +51,13 @@ export class OtpService {
   }
 
   /**
-   * Verify OTP against hashed version
-   * @param plainOtp - OTP provided by user
-   * @param hashedOtp - Hashed OTP from database
+   * Verify OTP against stored plain text version
+   * @param inputOtp - OTP provided by user
+   * @param storedOtp - Plain OTP from database
    * @returns True if OTP matches
    */
-  verifyOtp(plainOtp: string, hashedOtp: string): boolean {
-    const hashedInput = this.hashOtp(plainOtp);
-    return hashedInput === hashedOtp;
+  verifyOtp(inputOtp: string, storedOtp: string): boolean {
+    return inputOtp === storedOtp;
   }
 
   /**

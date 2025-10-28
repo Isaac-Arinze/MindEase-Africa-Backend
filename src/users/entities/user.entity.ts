@@ -65,14 +65,14 @@ export class User {
   @Exclude()
   verificationToken?: string;
 
-  @Column({ nullable: true, length: 64 })
+  @Column({ nullable: true, length: 10 })
   @Exclude()
   verificationOtp?: string;
 
   @Column({ nullable: true })
   verificationOtpExpiry?: Date;
 
-  @Column({ nullable: true, length: 64 })
+  @Column({ nullable: true, length: 10 })
   @Exclude()
   resetOtp?: string;
 

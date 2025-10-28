@@ -242,53 +242,47 @@ export class UsersService {
     });
   }
 
-  // OTP Methods
+  // OTP Methods (plain text storage)
   async updateVerificationOtp(
     userId: string,
-    hashedOtp: string,
+    otp: string,
     expiryDate: Date,
   ): Promise<void> {
     await this.usersRepository.update(userId, {
-      verificationOtp: hashedOtp,
+      verificationOtp: otp,
       verificationOtpExpiry: expiryDate,
     });
   }
 
   async updateResetOtp(
     userId: string,
-    hashedOtp: string,
+    otp: string,
     expiryDate: Date,
   ): Promise<void> {
     await this.usersRepository.update(userId, {
-      resetOtp: hashedOtp,
+      resetOtp: otp,
       resetOtpExpiry: expiryDate,
     });
   }
 
   async findByVerificationOtp(otp: string): Promise<User | null> {
-    const users = await this.usersRepository.find({
+    // Direct comparison - OTPs are now stored as plain text
+    return await this.usersRepository.findOne({
       where: {
-        verificationOtp: Not(IsNull()),
+        verificationOtp: otp,
       },
       relations: ['profile'],
     });
-
-    const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
-
-    return users.find((user) => user.verificationOtp === hashedOtp) || null;
   }
 
   async findByResetOtp(otp: string): Promise<User | null> {
-    const users = await this.usersRepository.find({
+    // Direct comparison - OTPs are now stored as plain text
+    return await this.usersRepository.findOne({
       where: {
-        resetOtp: Not(IsNull()),
+        resetOtp: otp,
       },
       relations: ['profile'],
     });
-
-    const hashedOtp = crypto.createHash('sha256').update(otp).digest('hex');
-
-    return users.find((user) => user.resetOtp === hashedOtp) || null;
   }
 
   async clearVerificationOtp(userId: string): Promise<void> {

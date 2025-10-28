@@ -82,13 +82,13 @@ export class AuthService {
     });
 
     // Generate OTP (6-digit code, expires in 10 minutes)
-    const { otp, hashedOtp, expiryDate } =
+    const { otp, expiryDate } =
       this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP to user
     await this.usersService.updateVerificationOtp(
       user.id,
-      hashedOtp,
+      otp,
       expiryDate,
     );
 
@@ -214,13 +214,13 @@ export class AuthService {
     });
 
     // Generate OTP (6-digit code, expires in 10 minutes)
-    const { otp, hashedOtp, expiryDate } =
+    const { otp, expiryDate } =
       this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP to user
     await this.usersService.updateVerificationOtp(
       user.id,
-      hashedOtp,
+      otp,
       expiryDate,
     );
 
@@ -426,13 +426,13 @@ export class AuthService {
     }
 
     // Generate new OTP
-    const { otp, hashedOtp, expiryDate } =
+    const { otp, expiryDate } =
       this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP
     await this.usersService.updateVerificationOtp(
       user.id,
-      hashedOtp,
+      otp,
       expiryDate,
     );
 
@@ -505,11 +505,11 @@ export class AuthService {
     }
 
     // Generate OTP
-    const { otp, hashedOtp, expiryDate } =
+    const { otp, expiryDate } =
       this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP
-    await this.usersService.updateResetOtp(user.id, hashedOtp, expiryDate);
+    await this.usersService.updateResetOtp(user.id, otp, expiryDate);
 
     // Send OTP email
     try {
