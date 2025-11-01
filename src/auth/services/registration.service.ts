@@ -114,9 +114,6 @@ export class RegistrationService {
     };
   }
 
-  /**
-   * Processes Caregiver user registration
-   */
   processCaregiverRegistration(dto: RegisterCaregiverDto): RegistrationData {
     this.validateTermsAcceptance(dto.termsAccepted);
     this.validatePasswordMatch(dto.password, dto.confirmPassword);

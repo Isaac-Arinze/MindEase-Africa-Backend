@@ -1,10 +1,19 @@
 import {
-  Injectable,
-  UnauthorizedException,
-  ConflictException,
   BadRequestException,
+  ConflictException,
+  Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
+import {
+  AuthenticationException,
+  AuthorizationException,
+  ConflictException as CustomConflictException,
+  NotFoundException as CustomNotFoundException,
+  BusinessLogicException,
+  ValidationException,
+} from '../common/exceptions/base.exception';
+import { AppLoggerService } from '../common/services/logger.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
@@ -36,6 +45,7 @@ export class AuthService {
     private configService: ConfigService,
     private registrationService: RegistrationService,
     private emailService: EmailService,
+    private logger: AppLoggerService,
   ) {}
 
   /**
@@ -44,8 +54,9 @@ export class AuthService {
   async register(registerDto: RegisterDto) {
     // Block admin registration via public endpoint
     if (registerDto.role === UserRole.ADMIN) {
-      throw new BadRequestException(
+      throw new AuthorizationException(
         'Admin accounts cannot be created via public registration. Please contact system administrator.',
+        this.logger.getCorrelationId(),
       );
     }
 
@@ -54,7 +65,11 @@ export class AuthService {
       registerDto.email,
     );
     if (existingEmail) {
-      throw new ConflictException('Email already registered');
+      throw new CustomConflictException(
+        'Email already registered',
+        undefined,
+        this.logger.getCorrelationId(),
+      );
     }
 
     // Check if username exists
@@ -62,7 +77,11 @@ export class AuthService {
       registerDto.username,
     );
     if (existingUsername) {
-      throw new ConflictException('Username already taken');
+      throw new CustomConflictException(
+        'Username already taken',
+        undefined,
+        this.logger.getCorrelationId(),
+      );
     }
 
     // Hash password
@@ -82,15 +101,10 @@ export class AuthService {
     });
 
     // Generate OTP (6-digit code, expires in 10 minutes)
-    const { otp, expiryDate } =
-      this.otpService.generateOtpWithExpiry(10);
+    const { otp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP to user
-    await this.usersService.updateVerificationOtp(
-      user.id,
-      otp,
-      expiryDate,
-    );
+    await this.usersService.updateVerificationOtp(user.id, otp, expiryDate);
 
     // Send OTP verification email
     try {
@@ -132,7 +146,11 @@ export class AuthService {
       dto.therapistData.licenseNumber,
     );
     if (existingLicense) {
-      throw new ConflictException('License number already registered');
+      throw new CustomConflictException(
+        'License number already registered',
+        undefined,
+        this.logger.getCorrelationId(),
+      );
     }
 
     const registrationData =
@@ -159,8 +177,10 @@ export class AuthService {
         dto.ngoData.registrationNumber,
       );
     if (existingRegistration) {
-      throw new ConflictException(
+      throw new CustomConflictException(
         'Organization registration number already exists',
+        undefined,
+        this.logger.getCorrelationId(),
       );
     }
 
@@ -214,15 +234,10 @@ export class AuthService {
     });
 
     // Generate OTP (6-digit code, expires in 10 minutes)
-    const { otp, expiryDate } =
-      this.otpService.generateOtpWithExpiry(10);
+    const { otp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP to user
-    await this.usersService.updateVerificationOtp(
-      user.id,
-      otp,
-      expiryDate,
-    );
+    await this.usersService.updateVerificationOtp(user.id, otp, expiryDate);
 
     // Send OTP verification email
     try {
@@ -250,7 +265,11 @@ export class AuthService {
     // Find user
     const user = await this.usersService.findByEmail(loginDto.email);
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new AuthenticationException(
+        'Invalid credentials',
+        { email: loginDto.email },
+        this.logger.getCorrelationId(),
+      );
     }
 
     // Check if account is active
@@ -426,15 +445,10 @@ export class AuthService {
     }
 
     // Generate new OTP
-    const { otp, expiryDate } =
-      this.otpService.generateOtpWithExpiry(10);
+    const { otp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP
-    await this.usersService.updateVerificationOtp(
-      user.id,
-      otp,
-      expiryDate,
-    );
+    await this.usersService.updateVerificationOtp(user.id, otp, expiryDate);
 
     // Send OTP email
     try {
@@ -505,8 +519,7 @@ export class AuthService {
     }
 
     // Generate OTP
-    const { otp, expiryDate } =
-      this.otpService.generateOtpWithExpiry(10);
+    const { otp, expiryDate } = this.otpService.generateOtpWithExpiry(10);
 
     // Save OTP
     await this.usersService.updateResetOtp(user.id, otp, expiryDate);
@@ -585,7 +598,10 @@ export class AuthService {
     } else {
       // New user, create with Google data
       const username = await this.generateUsernameFromEmail(email);
-      const fakePassword = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), 12); // Random password for OAuth users
+      const fakePassword = bcrypt.hashSync(
+        crypto.randomBytes(32).toString('hex'),
+        12,
+      ); // Random password for OAuth users
 
       // Create user as Individual by default
       user = await this.usersService.createWithVerification({
@@ -636,7 +652,10 @@ export class AuthService {
    * Generate a unique username from email
    */
   private async generateUsernameFromEmail(email: string): Promise<string> {
-    let baseUsername = email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+    const baseUsername = email
+      .split('@')[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
     let username = baseUsername;
     let counter = 1;
 

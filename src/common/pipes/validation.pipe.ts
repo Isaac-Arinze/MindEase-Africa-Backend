@@ -5,7 +5,7 @@ import {
   BadRequestException,
   Type,
 } from '@nestjs/common';
-import { validate } from 'class-validator';
+import { validate, ValidationError } from 'class-validator';
 import { plainToClass } from 'class-transformer';
 
 @Injectable()
@@ -19,10 +19,43 @@ export class ValidationPipe implements PipeTransform<any> {
     const errors = await validate(object);
 
     if (errors.length > 0) {
-      throw new BadRequestException('Validation failed');
+      throw new BadRequestException({
+        message: 'Validation failed',
+        errors: this.formatErrors(errors),
+      });
     }
 
     return object;
+  }
+
+  private formatErrors(errors: ValidationError[]): Record<string, string[]> {
+    const formattedErrors: Record<string, string[]> = {};
+
+    for (const error of errors) {
+      const fieldName = error.property;
+      const constraints = error.constraints || {};
+
+      // Collect all constraint messages for this field
+      const fieldErrors = Object.values(constraints);
+
+      // Handle nested validation errors (e.g., nested objects, arrays)
+      if (error.children && error.children.length > 0) {
+        const nestedErrors = this.formatErrors(error.children);
+
+        // Prefix nested errors with parent field name
+        for (const [nestedField, nestedMessages] of Object.entries(nestedErrors)) {
+          const fullFieldName = `${fieldName}.${nestedField}`;
+          formattedErrors[fullFieldName] = nestedMessages;
+        }
+      }
+
+      // Add direct validation errors for this field
+      if (fieldErrors.length > 0) {
+        formattedErrors[fieldName] = fieldErrors;
+      }
+    }
+
+    return formattedErrors;
   }
 
   private toValidate(metatype: Type<any>): boolean {

@@ -7,6 +7,7 @@ interface AuthenticatedRequest extends Request {
 
 import {
   Controller,
+  Get,
   Post,
   Body,
   UseGuards,
@@ -14,8 +15,6 @@ import {
   HttpStatus,
   Req,
   Res,
-  Get,
-  UseFilters,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';

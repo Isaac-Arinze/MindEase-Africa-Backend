@@ -65,7 +65,9 @@ export class EmailService {
   private async verifyConnection(): Promise<void> {
     // Skip verification if credentials are not set
     if (!this.isConfigured()) {
-      this.logger.warn('⚠️ SMTP credentials not configured. Email service disabled.');
+      this.logger.warn(
+        '⚠️ SMTP credentials not configured. Email service disabled.',
+      );
       this.isConnected = false;
       return;
     }
@@ -107,7 +109,7 @@ export class EmailService {
 
     // Check if email service is configured and connected
     const isDev = this.configService.get<string>('NODE_ENV') === 'development';
-    
+
     if (!this.isConfigured() || !this.isConnected) {
       if (isDev || !this.isConfigured()) {
         this.logger.warn(
@@ -140,9 +142,11 @@ export class EmailService {
       );
 
       // Graceful fallback instead of failing requests
-      const isDev = this.configService.get<string>('NODE_ENV') === 'development';
-      const allowFallback = this.configService.get<boolean>('EMAIL_ALLOW_FALLBACK') !== false;
-      
+      const isDev =
+        this.configService.get<string>('NODE_ENV') === 'development';
+      const allowFallback =
+        this.configService.get<boolean>('EMAIL_ALLOW_FALLBACK') !== false;
+
       if (isDev || allowFallback) {
         this.logger.warn(
           `⚠️ [FALLBACK] Email failed but continuing: ${options.to}`,
