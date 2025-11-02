@@ -10,6 +10,17 @@ import { plainToClass } from 'class-transformer';
 
 @Injectable()
 export class ValidationPipe implements PipeTransform<any> {
+  private enableTransform: boolean = true;
+
+  constructor(options?: {
+    whitelist?: boolean;
+    forbidNonWhitelisted?: boolean;
+    transform?: boolean;
+  }) {
+    if (options) {
+      this.enableTransform = options.transform ?? true;
+    }
+  }
   async transform(value: any, { metatype }: ArgumentMetadata): Promise<any> {
     if (!metatype || !this.toValidate(metatype)) {
       return value;

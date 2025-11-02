@@ -29,15 +29,31 @@ export class HttpExceptionFilter implements ExceptionFilter {
       status = exception.getStatus();
       const responseData = exception.getResponse();
 
+      // Extract error details from BadRequestException (validation errors)
+      let errorMessage: string;
+      let errorDetails: any = undefined;
+
+      if (typeof responseData === 'string') {
+        errorMessage = responseData;
+      } else if (typeof responseData === 'object' && responseData !== null) {
+        // Check if it's our enhanced validation error format
+        if ((responseData as any).errors) {
+          errorMessage = (responseData as any).message || 'Validation failed';
+          errorDetails = (responseData as any);
+        } else {
+          errorMessage = (responseData as any).message || 'HTTP Exception';
+          errorDetails = responseData;
+        }
+      } else {
+        errorMessage = 'HTTP Exception';
+      }
+
       responseBody = {
         success: false,
         error: {
           code: 'HTTP_EXCEPTION',
-          message:
-            typeof responseData === 'string'
-              ? responseData
-              : (responseData as any).message || 'HTTP Exception',
-          details: typeof responseData === 'object' ? responseData : undefined,
+          message: errorMessage,
+          details: errorDetails,
           timestamp: new Date().toISOString(),
           correlationId: this.logger.getCorrelationId(),
         },

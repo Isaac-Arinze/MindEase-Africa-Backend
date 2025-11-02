@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -15,7 +15,6 @@ import { CommonModule } from './common/common.module';
 import { AppLoggerService } from './common/services/logger.service';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
-import { ValidationPipe } from './common/pipes/validation.pipe';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler.guard';
 import databaseConfig from './config/database.config';
 
@@ -59,10 +58,6 @@ import databaseConfig from './config/database.config';
     {
       provide: APP_INTERCEPTOR,
       useClass: RequestLoggingInterceptor,
-    },
-    {
-      provide: APP_PIPE,
-      useClass: ValidationPipe,
     },
     {
       provide: APP_GUARD,
