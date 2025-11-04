@@ -8,6 +8,8 @@ import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateTherapistProfileDto } from './dto/update-therapist-profile.dto';
+import { TherapistData } from './interfaces/role-specific-data.interface';
 
 interface CreateUserData {
   email: string;
@@ -421,5 +423,46 @@ export class UsersService {
       throw new NotFoundException(`Profile for user ID ${userId} not found`);
     }
     return user.profile;
+  }
+
+  async updateTherapistProfile(
+    userId: string,
+    therapistData: UpdateTherapistProfileDto,
+  ): Promise<Profile> {
+    const user = await this.findById(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.role !== UserRole.THERAPIST) {
+      throw new NotFoundException('User is not a therapist');
+    }
+
+    const therapistProfileData: TherapistData = {
+      licenseNumber: therapistData.licenseNumber,
+      licenseType: therapistData.licenseType,
+      licenseIssuingAuthority: therapistData.licenseIssuingAuthority,
+      yearsOfExperience: therapistData.yearsOfExperience,
+      specializations: therapistData.specializations,
+      qualifications: therapistData.qualifications,
+      professionalBio: therapistData.professionalBio,
+      clinicName: therapistData.clinicName,
+      clinicAddress: therapistData.clinicAddress,
+      consultationFee: therapistData.consultationFee,
+      languagesSpoken: therapistData.languagesSpoken,
+      certifications: therapistData.certifications,
+    };
+
+    await this.profilesRepository.update(user.profile.id, {
+      roleSpecificData: therapistProfileData,
+    });
+
+    const updatedProfile = await this.profilesRepository.findOne({
+      where: { id: user.profile.id },
+    });
+    if (!updatedProfile) {
+      throw new NotFoundException('Profile not found');
+    }
+    return updatedProfile;
   }
 }

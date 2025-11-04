@@ -48,7 +48,7 @@ export interface NgoData {
     email: string;
     phone: string;
   };
-  organizationContact: {
+  organizationContact?: {
     email: string;
     phone: string;
     address: {
@@ -59,8 +59,8 @@ export interface NgoData {
       postalCode: string;
     };
   };
-  focusAreas: string[];
-  description: string;
+  focusAreas?: string[];
+  description?: string;
   website?: string;
   yearEstablished?: number;
   numberOfStaff?: number;

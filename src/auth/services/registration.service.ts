@@ -81,21 +81,7 @@ export class RegistrationService {
     this.validateTermsAcceptance(dto.termsAccepted);
     this.validatePasswordMatch(dto.password, dto.confirmPassword);
 
-    const therapistData: TherapistData = {
-      licenseNumber: dto.therapistData.licenseNumber,
-      licenseType: dto.therapistData.licenseType,
-      licenseIssuingAuthority: dto.therapistData.licenseIssuingAuthority,
-      yearsOfExperience: dto.therapistData.yearsOfExperience,
-      specializations: dto.therapistData.specializations,
-      qualifications: dto.therapistData.qualifications,
-      professionalBio: dto.therapistData.professionalBio,
-      clinicName: dto.therapistData.clinicName,
-      clinicAddress: dto.therapistData.clinicAddress,
-      consultationFee: dto.therapistData.consultationFee,
-      languagesSpoken: dto.therapistData.languagesSpoken,
-      certifications: dto.therapistData.certifications,
-    };
-
+    // Therapist-specific data will be collected during KYC verification
     return {
       email: dto.email.toLowerCase(),
       username: dto.username.toLowerCase(),
@@ -109,7 +95,7 @@ export class RegistrationService {
         city: dto.location.city,
         state: dto.location.state,
         country: dto.location.country,
-        roleSpecificData: therapistData,
+        roleSpecificData: null, // Therapist data collected during KYC
       },
     };
   }
@@ -123,10 +109,6 @@ export class RegistrationService {
       numberOfChildren: dto.caregiverData.numberOfChildren,
       childrenAgeRanges: dto.caregiverData.childrenAgeRanges,
       primaryConcerns: dto.caregiverData.primaryConcerns,
-      supportGroupInterest: dto.caregiverData.supportGroupInterest,
-      preferredCommunicationMethod:
-        dto.caregiverData.preferredCommunicationMethod,
-      emergencyContact: dto.caregiverData.emergencyContact,
     };
 
     return {
@@ -159,16 +141,6 @@ export class RegistrationService {
       registrationNumber: dto.ngoData.registrationNumber,
       organizationType: dto.ngoData.organizationType,
       contactPerson: dto.ngoData.contactPerson,
-      organizationContact: dto.ngoData.organizationContact,
-      focusAreas: dto.ngoData.focusAreas,
-      description: dto.ngoData.description,
-      website: dto.ngoData.website,
-      yearEstablished: dto.ngoData.yearEstablished,
-      numberOfStaff: dto.ngoData.numberOfStaff,
-      numberOfVolunteers: dto.ngoData.numberOfVolunteers,
-      servicesOffered: dto.ngoData.servicesOffered,
-      targetDemographics: dto.ngoData.targetDemographics,
-      socialMediaLinks: dto.ngoData.socialMediaLinks,
     };
 
     return {
@@ -178,10 +150,10 @@ export class RegistrationService {
       role: UserRole.NGO,
       profile: {
         fullname: dto.ngoData.contactPerson.name,
-        phone: dto.ngoData.organizationContact.phone,
-        city: dto.ngoData.organizationContact.address.city,
-        state: dto.ngoData.organizationContact.address.state,
-        country: dto.ngoData.organizationContact.address.country,
+        phone: dto.ngoData.contactPerson.phone, // Use contact person phone for now
+        city: 'Lagos', // Default city, will be updated during KYC
+        state: 'Lagos State', // Default state, will be updated during KYC
+        country: 'Nigeria', // Default country, will be updated during KYC
         roleSpecificData: ngoData,
       },
     };
@@ -216,16 +188,8 @@ export class RegistrationService {
 
     switch (role) {
       case UserRole.THERAPIST:
-        return [
-          ...baseFields,
-          'roleSpecificData.licenseNumber',
-          'roleSpecificData.licenseType',
-          'roleSpecificData.licenseIssuingAuthority',
-          'roleSpecificData.yearsOfExperience',
-          'roleSpecificData.specializations',
-          'roleSpecificData.qualifications',
-          'roleSpecificData.professionalBio',
-        ];
+        // For therapists, role-specific data is collected after KYC, so only base fields are required
+        return baseFields;
       case UserRole.CAREGIVER:
         return [
           ...baseFields,
@@ -245,9 +209,6 @@ export class RegistrationService {
           'roleSpecificData.registrationNumber',
           'roleSpecificData.organizationType',
           'roleSpecificData.contactPerson',
-          'roleSpecificData.organizationContact',
-          'roleSpecificData.focusAreas',
-          'roleSpecificData.description',
         ];
       default:
         return baseFields;

@@ -83,30 +83,6 @@ class CaregiverDataDto {
   @ArrayMinSize(1, { message: 'At least one primary concern is required' })
   @IsString({ each: true })
   primaryConcerns: string[];
-
-  @ApiProperty({
-    example: true,
-    description: 'Interest in joining support groups',
-    required: false,
-  })
-  @IsOptional()
-  @IsBoolean()
-  supportGroupInterest?: boolean;
-
-  @ApiProperty({
-    example: 'Email',
-    enum: ['Email', 'Phone', 'SMS', 'WhatsApp'],
-    required: false,
-  })
-  @IsOptional()
-  @IsEnum(['Email', 'Phone', 'SMS', 'WhatsApp'])
-  preferredCommunicationMethod?: string;
-
-  @ApiProperty({ type: EmergencyContactDto, required: false })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => EmergencyContactDto)
-  emergencyContact?: EmergencyContactDto;
 }
 
 export class RegisterCaregiverDto extends RegisterIndividualDto {

@@ -141,18 +141,7 @@ export class AuthService {
    * Register Therapist user
    */
   async registerTherapist(dto: RegisterTherapistDto) {
-    // Check if license number is unique
-    const existingLicense = await this.usersService.findByLicenseNumber(
-      dto.therapistData.licenseNumber,
-    );
-    if (existingLicense) {
-      throw new CustomConflictException(
-        'License number already registered',
-        undefined,
-        this.logger.getCorrelationId(),
-      );
-    }
-
+    // Therapist-specific data (including license number) will be validated during KYC
     const registrationData =
       this.registrationService.processTherapistRegistration(dto);
     return this.processRegistration(registrationData);

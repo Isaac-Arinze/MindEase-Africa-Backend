@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { KycDocument } from './entities/kyc-document.entity';
 import { User, UserRole } from '../users/entities/user.entity';
+import { Profile } from '../users/entities/profile.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 import { SubmitKycDto } from './dto/submit-kyc.dto';
 import { VerifyKycDto } from './dto/verify-kyc.dto';
@@ -18,6 +19,8 @@ export class KycService {
     private kycDocumentRepository: Repository<KycDocument>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Profile)
+    private profilesRepository: Repository<Profile>,
   ) {}
 
   /**
@@ -52,6 +55,16 @@ export class KycService {
       throw new BadRequestException('KYC already verified');
     }
 
+    // For therapists, require therapist profile data
+    if (user.role === UserRole.THERAPIST && !submitKycDto.therapistProfile) {
+      throw new BadRequestException('Therapist profile data is required for KYC submission');
+    }
+
+    // For NGOs, require NGO profile data
+    if (user.role === UserRole.NGO && !submitKycDto.ngoProfile) {
+      throw new BadRequestException('NGO profile data is required for KYC submission');
+    }
+
     // Delete existing documents for this user
     await this.kycDocumentRepository.delete({ userId });
 
@@ -67,6 +80,86 @@ export class KycService {
     });
 
     await this.kycDocumentRepository.save(documents);
+
+    // If therapist, validate and update profile with therapist data
+    if (user.role === UserRole.THERAPIST && submitKycDto.therapistProfile) {
+      // Check if license number is unique
+      const existingLicense = await this.userRepository
+        .createQueryBuilder('user')
+        .leftJoin('user.profile', 'profile')
+        .where(
+          'profile."roleSpecificData"->>\'licenseNumber\' = :licenseNumber AND user.id != :userId',
+          {
+            licenseNumber: submitKycDto.therapistProfile.licenseNumber,
+            userId: user.id,
+          },
+        )
+        .getOne();
+
+      if (existingLicense) {
+        throw new BadRequestException('License number already registered by another therapist');
+      }
+
+      const therapistData = {
+        licenseNumber: submitKycDto.therapistProfile.licenseNumber,
+        licenseType: submitKycDto.therapistProfile.licenseType,
+        licenseIssuingAuthority: submitKycDto.therapistProfile.licenseIssuingAuthority,
+        yearsOfExperience: submitKycDto.therapistProfile.yearsOfExperience,
+        specializations: submitKycDto.therapistProfile.specializations,
+        qualifications: submitKycDto.therapistProfile.qualifications,
+        professionalBio: submitKycDto.therapistProfile.professionalBio,
+        clinicName: submitKycDto.therapistProfile.clinicName,
+        clinicAddress: submitKycDto.therapistProfile.clinicAddress,
+        consultationFee: submitKycDto.therapistProfile.consultationFee,
+        languagesSpoken: submitKycDto.therapistProfile.languagesSpoken,
+        certifications: submitKycDto.therapistProfile.certifications,
+      };
+
+      await this.profilesRepository.update(user.profile.id, {
+        roleSpecificData: therapistData,
+      });
+    }
+
+    // If caregiver, update profile with caregiver data (merge with existing data)
+    if (user.role === UserRole.CAREGIVER && submitKycDto.caregiverProfile) {
+      // Get existing caregiver data
+      const existingData = user.profile.roleSpecificData as any || {};
+
+      const caregiverData = {
+        ...existingData,
+        supportGroupInterest: submitKycDto.caregiverProfile.supportGroupInterest ?? existingData.supportGroupInterest,
+        preferredCommunicationMethod: submitKycDto.caregiverProfile.preferredCommunicationMethod ?? existingData.preferredCommunicationMethod,
+        emergencyContact: submitKycDto.caregiverProfile.emergencyContact ?? existingData.emergencyContact,
+      };
+
+      await this.profilesRepository.update(user.profile.id, {
+        roleSpecificData: caregiverData,
+      });
+    }
+
+    // If NGO, update profile with NGO data
+    if (user.role === UserRole.NGO && submitKycDto.ngoProfile) {
+      // Get existing NGO data
+      const existingData = user.profile.roleSpecificData as any || {};
+
+      const ngoData = {
+        ...existingData,
+        organizationContact: submitKycDto.ngoProfile.organizationContact,
+        focusAreas: submitKycDto.ngoProfile.focusAreas,
+        description: submitKycDto.ngoProfile.description,
+        website: submitKycDto.ngoProfile.website,
+        yearEstablished: submitKycDto.ngoProfile.yearEstablished,
+        numberOfStaff: submitKycDto.ngoProfile.numberOfStaff,
+        numberOfVolunteers: submitKycDto.ngoProfile.numberOfVolunteers,
+        servicesOffered: submitKycDto.ngoProfile.servicesOffered,
+        targetDemographics: submitKycDto.ngoProfile.targetDemographics,
+        socialMediaLinks: submitKycDto.ngoProfile.socialMediaLinks,
+      };
+
+      await this.profilesRepository.update(user.profile.id, {
+        roleSpecificData: ngoData,
+      });
+    }
 
     // Update user KYC status to PENDING
     user.kycStatus = KycStatus.PENDING;
