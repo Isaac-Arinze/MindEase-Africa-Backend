@@ -574,8 +574,7 @@ export class AuthService {
     let user = await this.usersService.findByEmail(email);
 
     if (user) {
-      // Existing user, login
-      // Check if account is active
+     
       if (!user.isActive) {
         throw new UnauthorizedException('Account is suspended');
       }
@@ -661,7 +660,7 @@ export class AuthService {
     }
   }
 
-  private sanitizeUser(user: User) {
+  sanitizeUser(user: User) {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, refreshToken, ...sanitized } = user;
     return sanitized;

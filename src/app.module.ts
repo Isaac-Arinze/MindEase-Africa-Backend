@@ -17,6 +17,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler.guard';
 import databaseConfig from './config/database.config';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import databaseConfig from './config/database.config';
     JournalModule,
     KycModule,
     AdminModule,
+    CloudinaryModule,
   ],
   controllers: [AppController],
   providers: [

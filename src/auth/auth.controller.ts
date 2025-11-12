@@ -266,4 +266,15 @@ export class AuthController {
       });
     }
   }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get current user profile' })
+  async getCurrentUser(@Req() req: AuthenticatedRequest) {
+    return {
+      success: true,
+      data: this.authService.sanitizeUser(req.user),
+    };
+  }
 }
