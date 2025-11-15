@@ -1,10 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { EmailService } from '../email/email.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, UserRole } from '../users/entities/user.entity';
 import { Profile } from '../users/entities/profile.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
+import { KycDocument } from '../kyc/entities/kyc-document.entity';
+import { KycVerificationDto } from './dto/kyc-verification.dto';
 
 @Injectable()
 export class AdminService {
@@ -13,6 +16,9 @@ export class AdminService {
     private userRepository: Repository<User>,
     @InjectRepository(Profile)
     private profileRepository: Repository<Profile>,
+    @InjectRepository(KycDocument)
+    private kycDocumentRepository: Repository<KycDocument>,
+    private readonly emailService: EmailService,
   ) {}
 
   /**
@@ -80,6 +86,111 @@ export class AdminService {
   /**
    * Update user account status
    */
+  async getPendingKycSubmissions() {
+    const users = await this.userRepository.find({
+      where: { kycStatus: KycStatus.PENDING },
+      relations: ['profile', 'kycDocuments'],
+      order: { kycSubmittedAt: 'DESC' },
+    });
+
+    return users.map(user => ({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      kycStatus: user.kycStatus,
+      kycSubmittedAt: user.kycSubmittedAt,
+      profile: user.profile ? {
+        firstName: user.profile.firstName,
+        lastName: user.profile.lastName,
+      } : null,
+      documents: user.kycDocuments?.map(doc => ({
+        id: doc.id,
+        documentType: doc.documentType,
+        documentUrl: doc.documentUrl,
+        uploadedAt: doc.uploadedAt,
+      })),
+    }));
+  }
+
+  async getUserKycDetails(userId: string) {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['profile', 'kycDocuments'],
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      kycStatus: user.kycStatus,
+      kycSubmittedAt: user.kycSubmittedAt,
+      kycVerifiedAt: user.kycVerifiedAt,
+      kycRejectedAt: user.kycRejectedAt,
+      kycRejectionReason: user.kycRejectionReason,
+      profile: user.profile ? {
+        firstName: user.profile.firstName,
+        lastName: user.profile.lastName,
+        phoneNumber: user.profile.phoneNumber,
+      } : null,
+      documents: user.kycDocuments?.map(doc => ({
+        id: doc.id,
+        documentType: doc.documentType,
+        documentNumber: doc.documentNumber,
+        documentUrl: doc.documentUrl,
+        issuedBy: doc.issuedBy,
+        issuedDate: doc.issuedDate,
+        expiryDate: doc.expiryDate,
+        uploadedAt: doc.uploadedAt,
+      })),
+    };
+  }
+
+  async verifyUserKyc(userId: string, kycVerificationDto: KycVerificationDto) {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['profile'],
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.kycStatus !== KycStatus.PENDING) {
+      throw new BadRequestException('User KYC is not in pending status');
+    }
+
+    user.kycStatus = kycVerificationDto.status;
+    
+    if (kycVerificationDto.status === KycStatus.VERIFIED) {
+      user.kycVerifiedAt = new Date();
+      user.isVerified = true;
+    } else if (kycVerificationDto.status === KycStatus.REJECTED) {
+      user.kycRejectedAt = new Date();
+      user.kycRejectionReason = kycVerificationDto.rejectionReason;
+    }
+
+    await this.userRepository.save(user);
+
+    // Send email notification
+    if (user.email) {
+      await this.emailService.sendKycStatusUpdate(
+        user.email,
+        user.profile?.firstName || 'User',
+        user.kycStatus,
+        kycVerificationDto.rejectionReason
+      );
+    }
+
+    return {
+      success: true,
+      message: `KYC verification ${kycVerificationDto.status} successfully`,
+    };
+  }
+
   async updateUserStatus(userId: string, updateStatusDto: UpdateUserStatusDto) {
     const user = await this.userRepository.findOne({
       where: { id: userId },

@@ -31,7 +31,7 @@ export class CloudinaryController {
     }
 
     try {
-      const result = await this.cloudinaryService.uploadFile(file);
+      const result = await this.cloudinaryService.uploadFile({ file });
       return {
         success: true,
         message: 'File uploaded successfully',

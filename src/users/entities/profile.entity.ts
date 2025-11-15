@@ -14,11 +14,20 @@ export class Profile {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ nullable: true })
   fullname: string;
 
   @Column({ nullable: true })
+  firstName: string;
+
+  @Column({ nullable: true })
+  lastName: string;
+
+  @Column({ nullable: true })
   phone: string;
+
+  @Column({ name: 'phone_number', nullable: true })
+  phoneNumber: string;
 
   @Column({ type: 'date', nullable: true })
   dateOfBirth: Date;

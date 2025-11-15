@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { KycDocument } from './entities/kyc-document.entity';
@@ -11,6 +7,8 @@ import { Profile } from '../users/entities/profile.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 import { SubmitKycDto } from './dto/submit-kyc.dto';
 import { VerifyKycDto } from './dto/verify-kyc.dto';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { EmailService } from '../email/email.service';
 
 @Injectable()
 export class KycService {
@@ -21,21 +19,43 @@ export class KycService {
     private userRepository: Repository<User>,
     @InjectRepository(Profile)
     private profilesRepository: Repository<Profile>,
+    private readonly cloudinaryService: CloudinaryService,
+    private readonly emailService: EmailService,
   ) {}
 
   /**
    * Check if a role requires KYC verification
    */
   static requiresKyc(role: UserRole): boolean {
-    return [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(
-      role,
-    );
+    return [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(role);
+  }
+
+  /**
+   * Upload document to Cloudinary
+   */
+  private async uploadDocument(file: Express.Multer.File, userId: string, documentType: string) {
+    try {
+      const uploadResult = await this.cloudinaryService.uploadFile({
+        file,
+        options: {
+          folder: `kyc/${userId}`,
+          public_id: `${documentType}_${Date.now()}`,
+        },
+      });
+      return {
+        url: uploadResult.secure_url,
+        publicId: uploadResult.public_id,
+      };
+    } catch (error) {
+      console.error('Error uploading document:', error);
+      throw new BadRequestException('Failed to upload document');
+    }
   }
 
   /**
    * Submit KYC documents
    */
-  async submitKyc(userId: string, submitKycDto: SubmitKycDto) {
+  async submitKyc(userId: string, submitKycDto: SubmitKycDto, files?: Express.Multer.File[]) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
       relations: ['profile'],
@@ -50,10 +70,12 @@ export class KycService {
       throw new BadRequestException('KYC is not required for your role');
     }
 
-    // Check if already verified
-    if (user.kycStatus === KycStatus.VERIFIED) {
-      throw new BadRequestException('KYC already verified');
+    // Check if KYC is already submitted and not rejected
+    if (user.kycStatus === KycStatus.PENDING || user.kycStatus === KycStatus.VERIFIED) {
+      throw new BadRequestException(`KYC is already ${user.kycStatus}`);
     }
+
+
 
     // For therapists, require therapist profile data
     if (user.role === UserRole.THERAPIST && !submitKycDto.therapistProfile) {
@@ -68,97 +90,48 @@ export class KycService {
     // Delete existing documents for this user
     await this.kycDocumentRepository.delete({ userId });
 
-    // Save new documents
-    const documents = submitKycDto.documents.map((doc) => {
-      const document = this.kycDocumentRepository.create({
-        ...doc,
-        userId,
-        issuedDate: doc.issuedDate ? new Date(doc.issuedDate) : undefined,
-        expiryDate: doc.expiryDate ? new Date(doc.expiryDate) : undefined,
-      });
-      return document;
-    });
+    // Process documents
+    const savedDocuments = [];
+    const fileMap = new Map(
+      files?.map(file => [file.originalname, file]) || []
+    );
 
-    await this.kycDocumentRepository.save(documents);
+    // Process each document
+    for (const doc of submitKycDto.documents) {
+      let documentUrl = doc.documentUrl;
+      let publicId = doc.publicId;
 
-    // If therapist, validate and update profile with therapist data
-    if (user.role === UserRole.THERAPIST && submitKycDto.therapistProfile) {
-      // Check if license number is unique
-      const existingLicense = await this.userRepository
-        .createQueryBuilder('user')
-        .leftJoin('user.profile', 'profile')
-        .where(
-          'profile."roleSpecificData"->>\'licenseNumber\' = :licenseNumber AND user.id != :userId',
-          {
-            licenseNumber: submitKycDto.therapistProfile.licenseNumber,
-            userId: user.id,
-          },
-        )
-        .getOne();
-
-      if (existingLicense) {
-        throw new BadRequestException('License number already registered by another therapist');
+      // Upload new file if provided
+      if (doc.file && fileMap.has(doc.file)) {
+        const file = fileMap.get(doc.file);
+        const uploadResult = await this.uploadDocument(file, userId, doc.documentType);
+        documentUrl = uploadResult.url;
+        publicId = uploadResult.publicId;
       }
 
-      const therapistData = {
-        licenseNumber: submitKycDto.therapistProfile.licenseNumber,
-        licenseType: submitKycDto.therapistProfile.licenseType,
-        licenseIssuingAuthority: submitKycDto.therapistProfile.licenseIssuingAuthority,
-        yearsOfExperience: submitKycDto.therapistProfile.yearsOfExperience,
-        specializations: submitKycDto.therapistProfile.specializations,
-        qualifications: submitKycDto.therapistProfile.qualifications,
-        professionalBio: submitKycDto.therapistProfile.professionalBio,
-        clinicName: submitKycDto.therapistProfile.clinicName,
-        clinicAddress: submitKycDto.therapistProfile.clinicAddress,
-        consultationFee: submitKycDto.therapistProfile.consultationFee,
-        languagesSpoken: submitKycDto.therapistProfile.languagesSpoken,
-        certifications: submitKycDto.therapistProfile.certifications,
-      };
-
-      await this.profilesRepository.update(user.profile.id, {
-        roleSpecificData: therapistData,
+      // Save document record
+      const document = this.kycDocumentRepository.create({
+        userId,
+        documentType: doc.documentType,
+        documentUrl,
+        publicId,
+        documentNumber: doc.documentNumber,
+        issuedBy: doc.issuedBy,
+        issuedDate: doc.issuedDate ? new Date(doc.issuedDate) : undefined,
+        expiryDate: doc.expiryDate ? new Date(doc.expiryDate) : undefined,
+        notes: doc.notes,
       });
+
+      savedDocuments.push(await this.kycDocumentRepository.save(document));
     }
 
-    // If caregiver, update profile with caregiver data (merge with existing data)
-    if (user.role === UserRole.CAREGIVER && submitKycDto.caregiverProfile) {
-      // Get existing caregiver data
-      const existingData = user.profile.roleSpecificData as any || {};
-
-      const caregiverData = {
-        ...existingData,
-        supportGroupInterest: submitKycDto.caregiverProfile.supportGroupInterest ?? existingData.supportGroupInterest,
-        preferredCommunicationMethod: submitKycDto.caregiverProfile.preferredCommunicationMethod ?? existingData.preferredCommunicationMethod,
-        emergencyContact: submitKycDto.caregiverProfile.emergencyContact ?? existingData.emergencyContact,
-      };
-
-      await this.profilesRepository.update(user.profile.id, {
-        roleSpecificData: caregiverData,
-      });
-    }
-
-    // If NGO, update profile with NGO data
-    if (user.role === UserRole.NGO && submitKycDto.ngoProfile) {
-      // Get existing NGO data
-      const existingData = user.profile.roleSpecificData as any || {};
-
-      const ngoData = {
-        ...existingData,
-        organizationContact: submitKycDto.ngoProfile.organizationContact,
-        focusAreas: submitKycDto.ngoProfile.focusAreas,
-        description: submitKycDto.ngoProfile.description,
-        website: submitKycDto.ngoProfile.website,
-        yearEstablished: submitKycDto.ngoProfile.yearEstablished,
-        numberOfStaff: submitKycDto.ngoProfile.numberOfStaff,
-        numberOfVolunteers: submitKycDto.ngoProfile.numberOfVolunteers,
-        servicesOffered: submitKycDto.ngoProfile.servicesOffered,
-        targetDemographics: submitKycDto.ngoProfile.targetDemographics,
-        socialMediaLinks: submitKycDto.ngoProfile.socialMediaLinks,
-      };
-
-      await this.profilesRepository.update(user.profile.id, {
-        roleSpecificData: ngoData,
-      });
+    // Update user profile based on role
+    if (user.role === UserRole.THERAPIST && submitKycDto.therapistProfile) {
+      await this.updateTherapistProfile(user, submitKycDto.therapistProfile);
+    } else if (user.role === UserRole.CAREGIVER && submitKycDto.caregiverProfile) {
+      await this.updateCaregiverProfile(user, submitKycDto.caregiverProfile);
+    } else if (user.role === UserRole.NGO && submitKycDto.ngoProfile) {
+      await this.updateNgoProfile(user, submitKycDto.ngoProfile);
     }
 
     // Update user KYC status to PENDING
@@ -166,18 +139,30 @@ export class KycService {
     user.kycSubmittedAt = new Date();
     await this.userRepository.save(user);
 
+    // Send email notification
+    if (user.email) {
+      await this.emailService.sendKycStatusUpdate(
+        user.email,
+        user.profile?.firstName || 'User',
+        KycStatus.PENDING,
+        null
+      );
+    }
+
     return {
       message: 'KYC documents submitted successfully. Awaiting verification.',
       kycStatus: user.kycStatus,
+      documents: savedDocuments,
     };
   }
 
   /**
-   * Get KYC status and documents for a user
+   * Get KYC status for a user
    */
   async getKycStatus(userId: string) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
+      select: ['id', 'role', 'kycStatus', 'kycSubmittedAt', 'kycVerifiedAt', 'kycRejectedAt', 'kycRejectionReason'],
     });
 
     if (!user) {
@@ -190,96 +175,109 @@ export class KycService {
     });
 
     return {
-      kycStatus: user.kycStatus,
-      kycSubmittedAt: user.kycSubmittedAt,
-      kycVerifiedAt: user.kycVerifiedAt,
-      kycRejectedAt: user.kycRejectedAt,
-      kycRejectionReason: user.kycRejectionReason,
+      status: user.kycStatus,
+      submittedAt: user.kycSubmittedAt?.toISOString(),
+      verifiedAt: user.kycVerifiedAt?.toISOString(),
+      rejectedAt: user.kycRejectedAt?.toISOString(),
+      rejectionReason: user.kycRejectionReason,
       documents: documents.map((doc) => ({
         id: doc.id,
         documentType: doc.documentType,
         documentNumber: doc.documentNumber,
+        documentUrl: doc.documentUrl,
         issuedBy: doc.issuedBy,
-        issuedDate: doc.issuedDate,
-        expiryDate: doc.expiryDate,
-        uploadedAt: doc.uploadedAt,
+        issuedDate: (doc.issuedDate as Date)?.toISOString(),
+        expiryDate: (doc.expiryDate as Date)?.toISOString(),
+        uploadedAt: doc.uploadedAt.toISOString(),
+        updatedAt: doc.updatedAt?.toISOString(),
       })),
+      role: user.role,
+      userId: user.id,
     };
   }
 
   /**
-   * Get all pending KYC submissions (Admin only)
+   * Get all pending KYC submissions
    */
   async getPendingKyc() {
-    const users = await this.userRepository.find({
-      where: { kycStatus: KycStatus.PENDING },
-      relations: ['profile'],
-      order: { kycSubmittedAt: 'DESC' },
-    });
+    try {
+      const users = await this.userRepository.find({
+        where: { kycStatus: KycStatus.PENDING },
+        relations: ['profile']
+      });
 
-    return Promise.all(
-      users.map(async (user) => {
-        const documents = await this.kycDocumentRepository.find({
-          where: { userId: user.id },
-        });
-
-        return {
-          userId: user.id,
-          email: user.email,
-          username: user.username,
-          role: user.role,
-          profile: user.profile,
-          kycSubmittedAt: user.kycSubmittedAt,
-          documents,
-        };
-      }),
-    );
+      return users.map(user => ({
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        kycStatus: user.kycStatus,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+        profile: user.profile ? {
+          firstName: user.profile.firstName,
+          lastName: user.profile.lastName,
+        } : undefined
+      }));
+    } catch (error) {
+      console.error('Error fetching pending KYC submissions:', error);
+      throw new Error('Failed to fetch pending KYC submissions');
+    }
   }
 
   /**
-   * Verify or reject KYC (Admin only)
+   * Verify KYC documents
    */
   async verifyKyc(verifyKycDto: VerifyKycDto) {
+    const { userId, status, rejectionReason } = verifyKycDto;
+
     const user = await this.userRepository.findOne({
-      where: { id: verifyKycDto.userId },
+      where: { id: userId },
+      relations: ['profile'],
     });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    if (user.kycStatus !== KycStatus.PENDING) {
-      throw new BadRequestException('KYC is not in pending status');
-    }
-
     // Update KYC status
-    user.kycStatus = verifyKycDto.status;
-
-    if (verifyKycDto.status === KycStatus.VERIFIED) {
-      user.kycVerifiedAt = new Date();
-      user.kycRejectedAt = undefined;
-      user.kycRejectionReason = undefined;
-    } else if (verifyKycDto.status === KycStatus.REJECTED) {
-      user.kycRejectedAt = new Date();
-      user.kycVerifiedAt = undefined;
-      user.kycRejectionReason =
-        verifyKycDto.rejectionReason || 'Documents did not meet requirements';
+    user.kycStatus = status;
+    user.kycRejectionReason = rejectionReason;
+    
+    // Update timestamps based on status
+    const now = new Date();
+    if (status === KycStatus.VERIFIED) {
+      user.kycVerifiedAt = now;
+      user.isVerified = true;
+    } else if (status === KycStatus.REJECTED) {
+      user.kycRejectedAt = now;
     }
-
+    
     await this.userRepository.save(user);
 
-    return {
-      message: `KYC ${verifyKycDto.status === KycStatus.VERIFIED ? 'verified' : 'rejected'} successfully`,
-      kycStatus: user.kycStatus,
+    // Send email notification
+    if (user.email) {
+      await this.emailService.sendKycStatusUpdate(
+        user.email,
+        user.profile?.firstName || 'User',
+        status,
+        rejectionReason
+      );
+    }
+
+    return { 
+      success: true, 
+      message: 'KYC verification updated successfully',
+      kycStatus: status,
     };
   }
 
   /**
-   * Check if user has verified KYC
+   * Check if user's KYC is verified
    */
-  async isKycVerified(userId: string): Promise<boolean> {
+  async isKycVerified(userId: string): Promise<boolean> {        
     const user = await this.userRepository.findOne({
       where: { id: userId },
+      select: ['id', 'role', 'kycStatus'],
     });
 
     if (!user) {
@@ -292,5 +290,92 @@ export class KycService {
     }
 
     return user.kycStatus === KycStatus.VERIFIED;
+  }
+
+  /**
+   * Update therapist profile with KYC data
+   */
+  private async updateTherapistProfile(user: User, therapistProfile: any) {
+    // Check if license number is unique
+    const existingLicense = await this.userRepository
+      .createQueryBuilder('user')
+      .leftJoin('user.profile', 'profile')
+      .where(
+        'profile."roleSpecificData"->>\'licenseNumber\' = :licenseNumber AND user.id != :userId',
+        {
+          licenseNumber: therapistProfile.licenseNumber,
+          userId: user.id,
+        },
+      )
+      .getOne();
+
+    if (existingLicense) {
+      throw new BadRequestException('License number already registered by another therapist');
+    }
+
+    const therapistData = {
+      licenseNumber: therapistProfile.licenseNumber,
+      licenseType: therapistProfile.licenseType,
+      licenseIssuingAuthority: therapistProfile.licenseIssuingAuthority,
+      yearsOfExperience: therapistProfile.yearsOfExperience,
+      specializations: therapistProfile.specializations,
+      qualifications: therapistProfile.qualifications,
+      professionalBio: therapistProfile.professionalBio,
+      clinicName: therapistProfile.clinicName,
+      clinicAddress: therapistProfile.clinicAddress,
+      consultationFee: therapistProfile.consultationFee,
+      languagesSpoken: therapistProfile.languagesSpoken,
+      certifications: therapistProfile.certifications,
+    };
+
+    await this.profilesRepository.update(user.profile.id, {
+      roleSpecificData: therapistData,
+    });
+  }
+
+  /**
+   * Update caregiver profile with KYC data
+   */
+  private async updateCaregiverProfile(user: User, caregiverProfile: any) {
+    const existingData = user.profile.roleSpecificData as any || {};
+
+    const caregiverData = {
+      ...existingData,
+      supportGroupInterest: caregiverProfile.supportGroupInterest ?? existingData.supportGroupInterest,
+      preferredCommunicationMethod: caregiverProfile.preferredCommunicationMethod ?? existingData.preferredCommunicationMethod,
+      emergencyContactName: caregiverProfile.emergencyContactName ?? existingData.emergencyContactName,
+      emergencyContactPhone: caregiverProfile.emergencyContactPhone ?? existingData.emergencyContactPhone,
+      emergencyContactRelation: caregiverProfile.emergencyContactRelation ?? existingData.emergencyContactRelation,
+      additionalNotes: caregiverProfile.additionalNotes ?? existingData.additionalNotes,
+    };
+
+    await this.profilesRepository.update(user.profile.id, {
+      roleSpecificData: caregiverData,
+    });
+  }
+
+  /**
+   * Update NGO profile with KYC data
+   */
+  private async updateNgoProfile(user: User, ngoProfile: any) {
+    const existingData = user.profile.roleSpecificData as any || {};
+
+    const ngoData = {
+      ...existingData,
+      organizationContact: ngoProfile.organizationContact,
+      focusAreas: ngoProfile.focusAreas,
+      description: ngoProfile.description,
+      website: ngoProfile.website,
+      yearEstablished: ngoProfile.yearEstablished,
+      numberOfStaff: ngoProfile.numberOfStaff,
+      numberOfVolunteers: ngoProfile.numberOfVolunteers,
+      servicesOffered: ngoProfile.servicesOffered,
+      targetDemographics: ngoProfile.targetDemographics,
+      socialMediaLinks: ngoProfile.socialMediaLinks,
+    };
+
+    await this.profilesRepository.update(user.profile.id, {
+      roleSpecificData: ngoData,
+    });
   }
 }

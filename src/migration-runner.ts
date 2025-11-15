@@ -4,6 +4,7 @@ import { User } from './users/entities/user.entity';
 import { Profile } from './users/entities/profile.entity';
 import { Mood } from './mood/entities/mood.entity';
 import { Journal } from './journal/entities/journal.entity';
+import { KycDocument } from './kyc/entities/kyc-document.entity';
 
 // Load environment variables from .env file
 config();
@@ -17,7 +18,7 @@ async function runMigrations() {
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'postgres',
     schema: process.env.DB_SCHEMA || 'public',
-    entities: [User, Profile, Mood, Journal],
+    entities: [User, Profile, Mood, Journal, KycDocument],
     migrations: ['src/database/migrations/*{.ts,.js}'],
     synchronize: false, // Always false for migrations
     // SSL configuration for Supabase

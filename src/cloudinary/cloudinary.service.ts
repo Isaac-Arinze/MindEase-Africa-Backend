@@ -8,6 +8,18 @@ type CloudinaryResponse = {
   [key: string]: any;
 };
 
+type UploadOptions = Omit<cloudinary.UploadApiOptions, 'resource_type'> & {
+  folder?: string;
+  public_id?: string;
+  resource_type?: 'auto' | 'image' | 'video' | 'raw';
+  [key: string]: any;
+};
+
+type UploadParams = {
+  file: Express.Multer.File;
+  options?: UploadOptions;
+};
+
 @Injectable()
 export class CloudinaryService {
   constructor() {
@@ -17,13 +29,16 @@ export class CloudinaryService {
       api_secret: 'w5_zfycgx-rT8UIy2WK4y_f1DXg',
     });
   }
-  async uploadFile(file: Express.Multer.File): Promise<CloudinaryResponse> {
+
+  async uploadFile({ file, options = {} }: UploadParams): Promise<CloudinaryResponse> {
     return new Promise<CloudinaryResponse>((resolve, reject) => {
+      const uploadOptions: UploadOptions = {
+        resource_type: 'auto',
+        ...options,
+      };
+
       const upload = cloudinary.v2.uploader.upload_stream(
-        {
-          folder: 'mindease',
-          resource_type: 'auto',
-        },
+        uploadOptions,
         (error, result) => {
           if (error) return reject(error);
           resolve(result as CloudinaryResponse);

@@ -5,8 +5,10 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToOne,
+  OneToMany,
   JoinColumn,
 } from 'typeorm';
+import { KycDocument } from '../../kyc/entities/kyc-document.entity';
 import { Exclude } from 'class-transformer';
 import { Profile } from './profile.entity';
 import { KycStatus } from '../../auth/enums/kyc-status.enum';
@@ -98,8 +100,14 @@ export class User {
   @Column({ nullable: true })
   kycRejectedAt?: Date;
 
-  @Column({ nullable: true, type: 'text' })
+  @Column({ name: 'kyc_rejection_reason', nullable: true, type: 'text' })
   kycRejectionReason?: string;
+
+  @OneToMany('KycDocument', 'user', {
+    cascade: true,
+    eager: false,
+  })
+  kycDocuments?: KycDocument[];
 
   @CreateDateColumn()
   createdAt: Date;

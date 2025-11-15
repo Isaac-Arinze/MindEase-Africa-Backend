@@ -7,6 +7,8 @@ import {
   Patch,
   UseGuards,
   Query,
+  Post,
+  BadRequestException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -14,6 +16,8 @@ import {
   ApiBearerAuth,
   ApiResponse,
   ApiQuery,
+  ApiBody,
+  ApiParam,
 } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -21,6 +25,8 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../auth/enums/role.enum';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
+import { KycVerificationDto } from './dto/kyc-verification.dto';
+import { KycStatus } from '../auth/enums/kyc-status.enum';
 
 @ApiTags('Admin')
 @Controller('admin')
@@ -29,6 +35,43 @@ import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 @ApiBearerAuth()
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
+
+  // ========== KYC Management ==========
+
+  @Get('kyc/pending')
+  @ApiOperation({ summary: 'Get all pending KYC submissions' })
+  @ApiResponse({ status: 200, description: 'Pending KYC submissions retrieved successfully' })
+  async getPendingKycSubmissions() {
+    return this.adminService.getPendingKycSubmissions();
+  }
+
+  @Get('kyc/user/:userId')
+  @ApiOperation({ summary: 'Get KYC details for a specific user' })
+  @ApiParam({ name: 'userId', description: 'User ID', type: String })
+  @ApiResponse({ status: 200, description: 'KYC details retrieved successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async getUserKycDetails(@Param('userId') userId: string) {
+    return this.adminService.getUserKycDetails(userId);
+  }
+
+  @Post('kyc/verify/:userId')
+  @ApiOperation({ summary: 'Verify user KYC' })
+  @ApiParam({ name: 'userId', description: 'User ID', type: String })
+  @ApiBody({ type: KycVerificationDto })
+  @ApiResponse({ status: 200, description: 'KYC verification processed successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid KYC status' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async verifyUserKyc(
+    @Param('userId') userId: string,
+    @Body() verificationDto: KycVerificationDto,
+  ) {
+    // Validate status
+    if (!Object.values(KycStatus).includes(verificationDto.status)) {
+      throw new BadRequestException('Invalid KYC status');
+    }
+
+    return this.adminService.verifyUserKyc(userId, verificationDto);
+  }
 
   // ========== User Management ==========
 
