@@ -17,12 +17,40 @@ import { GoogleStrategy } from './strategies/google.strategy';
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        secret: configService.get('JWT_SECRET'),
-        signOptions: {
-          expiresIn: configService.get('JWT_EXPIRATION'),
-        },
-      }),
+      useFactory: (configService: ConfigService) => {
+        // Get JWT secret from config
+        const secret = configService.get('JWT_SECRET');
+        if (!secret) {
+          throw new Error('JWT_SECRET is not defined in environment variables');
+        }
+
+        // Get expiration with a safe default
+        const expiresIn = configService.get('JWT_EXPIRATION', '1d');
+        
+        // Convert numeric string to number if needed
+        const expiresInValue = isNaN(Number(expiresIn)) 
+          ? expiresIn 
+          : Number(expiresIn);
+
+        // Ensure the value is within reasonable limits (30 days max)
+        const maxExpiration = 60 * 60 * 24 * 30; // 30 days in seconds
+        if (typeof expiresInValue === 'number' && expiresInValue > maxExpiration) {
+          console.warn(`JWT_EXPIRATION (${expiresInValue}) is too long. Capping at ${maxExpiration} seconds.`);
+          return {
+            secret,
+            signOptions: {
+              expiresIn: maxExpiration,
+            },
+          };
+        }
+
+        return {
+          secret,
+          signOptions: {
+            expiresIn: expiresInValue,
+          },
+        };
+      },
       inject: [ConfigService],
     }),
   ],
