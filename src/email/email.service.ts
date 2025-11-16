@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class EmailService {
@@ -90,6 +91,69 @@ export class EmailService {
       return true;
     } catch (error) {
       console.error('Failed to send email:', error);
+      return false;
+    }
+  }
+
+  async sendUserConfirmation(user: User, password: string, isAdminCreated: boolean = false) {
+    try {
+      const appName = 'MindEase Africa';
+      const loginUrl = `${this.configService.get('FRONTEND_URL')}/login`;
+      const resetPasswordUrl = `${this.configService.get('FRONTEND_URL')}/reset-password`;
+      
+      const subject = isAdminCreated 
+        ? 'Your MindEase Africa Account Has Been Created' 
+        : 'Welcome to MindEase Africa - Verify Your Email';
+      
+      const welcomeMessage = isAdminCreated
+        ? `<p>An administrator has created an account for you on MindEase Africa with the following credentials:</p>
+           <p><strong>Email:</strong> ${user.email}<br>
+           <strong>Password:</strong> ${password}</p>
+           <p>For security reasons, we recommend changing your password after first login.</p>`
+        : '<p>Thank you for registering with MindEase Africa! Please verify your email address by clicking the button below:</p>';
+      
+      const actionButton = isAdminCreated
+        ? `<a href="${loginUrl}" style="background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin: 10px 0;">
+             Login to Your Account
+           </a>`
+        : `<a href="${loginUrl}" style="background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin: 10px 0;">
+             Verify Email Address
+           </a>`;
+      
+      const html = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background-color: #f8f9fa; padding: 20px; text-align: center; border-bottom: 1px solid #e9ecef;">
+            <h1 style="color: #333;">${appName}</h1>
+          </div>
+          <div style="padding: 20px; background-color: #ffffff;">
+            <h2>Hello ${user.username || 'there'},</h2>
+            ${welcomeMessage}
+            <div style="text-align: center; margin: 25px 0;">
+              ${actionButton}
+            </div>
+            ${isAdminCreated ? '' : 
+              `<p>Or copy and paste this link into your browser:<br>
+              <a href="${loginUrl}">${loginUrl}</a></p>`
+            }
+            <p>If you did not create an account, please ignore this email or contact support if you have any questions.</p>
+            <p>Best regards,<br>The ${appName} Team</p>
+          </div>
+          <div style="background-color: #f8f9fa; padding: 10px; text-align: center; font-size: 12px; color: #6c757d; border-top: 1px solid #e9ecef;">
+            <p>© ${new Date().getFullYear()} ${appName}. All rights reserved.</p>
+          </div>
+        </div>
+      `;
+      
+      await this.transporter.sendMail({
+        from: `"${appName}" <${this.configService.get('EMAIL_FROM')}>`,
+        to: user.email,
+        subject,
+        html,
+      });
+      
+      return true;
+    } catch (error) {
+      console.error('Failed to send user confirmation email:', error);
       return false;
     }
   }

@@ -11,17 +11,11 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateTherapistProfileDto } from './dto/update-therapist-profile.dto';
 import { TherapistData } from './interfaces/role-specific-data.interface';
 
-interface CreateUserData {
+interface CreateUserWithVerificationData {
   email: string;
-  username?: string;
-  password: string;
-  role?: UserRole;
-  verificationToken?: string;
-  profile?: Partial<Profile>;
-}
-
-interface CreateUserWithVerificationData extends CreateUserData {
   username: string;
+  password: string;
+  role: UserRole;
   verificationToken: string;
   profile: Partial<Profile>;
 }
@@ -34,34 +28,6 @@ export class UsersService {
     @InjectRepository(Profile)
     private profilesRepository: Repository<Profile>,
   ) {}
-
-  async create(userData: CreateUserData): Promise<User> {
-    return await this.usersRepository.manager.transaction(async (manager) => {
-      const user = manager.create(User, {
-        email: userData.email,
-        password: userData.password,
-        role: userData.role,
-      });
-
-      const savedUser = await manager.save(User, user);
-
-      // Create profile
-      const profile = manager.create(Profile, {
-        ...userData.profile,
-        user: savedUser,
-      });
-      await manager.save(Profile, profile);
-
-      const result = await manager.findOne(User, {
-        where: { id: savedUser.id },
-        relations: ['profile'],
-      });
-      if (!result) {
-        throw new Error('Failed to retrieve created user');
-      }
-      return result;
-    });
-  }
 
   async createWithVerification(
     userData: CreateUserWithVerificationData,

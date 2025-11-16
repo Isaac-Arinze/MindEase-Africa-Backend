@@ -8,6 +8,8 @@ import { KycStatus } from '../auth/enums/kyc-status.enum';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 import { KycDocument } from '../kyc/entities/kyc-document.entity';
 import { KycVerificationDto } from './dto/kyc-verification.dto';
+import * as bcrypt from 'bcrypt';
+import { CreateUserAdminDto } from './dto/create-user-admin.dto';
 
 @Injectable()
 export class AdminService {
@@ -20,6 +22,76 @@ export class AdminService {
     private kycDocumentRepository: Repository<KycDocument>,
     private readonly emailService: EmailService,
   ) {}
+
+  /**
+   * Create a new user (Admin only)
+   */
+  async createUser(createUserDto: CreateUserAdminDto) {
+    // Check if email already exists
+    const existingUser = await this.userRepository.findOne({ 
+      where: { email: createUserDto.email } 
+    });
+    if (existingUser) {
+      throw new BadRequestException('Email already in use');
+    }
+
+    // Check if username already exists
+    const existingUsername = await this.userRepository.findOne({ 
+      where: { username: createUserDto.username } 
+    });
+    if (existingUsername) {
+      throw new BadRequestException('Username already in use');
+    }
+
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+
+    // Determine KYC status based on role
+    const kycStatus = createUserDto.role === UserRole.USER 
+      ? KycStatus.NOT_REQUIRED 
+      : KycStatus.PENDING;
+
+    // Start transaction
+    return this.userRepository.manager.transaction(async (transactionalEntityManager) => {
+      // Create user
+      const user = this.userRepository.create({
+        email: createUserDto.email,
+        username: createUserDto.username,
+        password: hashedPassword,
+        role: createUserDto.role,
+        isVerified: true, // Admin-created users are auto-verified
+        isActive: true,
+        kycStatus,
+      });
+
+      const savedUser = await transactionalEntityManager.save(User, user);
+
+      // Create profile if name/phone provided
+      if (createUserDto.firstName || createUserDto.lastName) {
+        const profile = this.profileRepository.create({
+          user: savedUser,
+          firstName: createUserDto.firstName,
+          lastName: createUserDto.lastName,
+          phoneNumber: createUserDto.phoneNumber,
+          isProfileComplete: false,
+        });
+        await transactionalEntityManager.save(Profile, profile);
+      }
+
+      // Send verification email if requested
+      if (createUserDto.sendVerificationEmail) {
+        await this.emailService.sendUserConfirmation(
+          savedUser, 
+          createUserDto.password, // Send the plain password in the email
+          true // isAdminCreated
+        );
+      }
+
+      // Return user without sensitive data
+      const { password, ...result } = savedUser;
+      return result;
+    });
+  }
 
   /**
    * Get all users with optional filters

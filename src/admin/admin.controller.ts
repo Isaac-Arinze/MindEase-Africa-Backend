@@ -27,6 +27,9 @@ import { Role } from '../auth/enums/role.enum';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 import { KycVerificationDto } from './dto/kyc-verification.dto';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
+import { User } from '../users/entities/user.entity';
+import { Profile } from '../users/entities/profile.entity';
+import { CreateUserAdminDto } from './dto/create-user-admin.dto';
 
 @ApiTags('Admin')
 @Controller('admin')
@@ -160,6 +163,34 @@ export class AdminController {
   @ApiResponse({ status: 200, description: 'Search results' })
   async searchUsers(@Query('q') query: string) {
     return this.adminService.searchUsers(query);
+  }
+
+  // ========== User Creation ==========
+
+  @Post('users')
+  @ApiOperation({ summary: 'Create a new user (Admin only)' })
+  @ApiResponse({ 
+    status: 201, 
+    description: 'User created successfully',
+    type: User,
+  })
+  @ApiResponse({ status: 400, description: 'Bad request' })
+  @ApiResponse({ status: 409, description: 'Email or username already in use' })
+  async createUser(@Body() createUserDto: CreateUserAdminDto) {
+    const user = await this.adminService.createUser(createUserDto);
+    
+    return {
+      message: 'User created successfully',
+      data: user,
+      nextSteps: [
+        'User needs to complete their profile',
+        ...(createUserDto.role !== 'user' ? ['User needs to complete KYC verification'] : []),
+        ...(createUserDto.sendVerificationEmail ? 
+          ['Verification email sent with temporary password'] : 
+          ['Please provide the temporary password to the user']
+        )
+      ]
+    };
   }
 
   // ========== Therapist Management ==========
