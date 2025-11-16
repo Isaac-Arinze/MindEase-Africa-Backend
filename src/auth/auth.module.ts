@@ -9,6 +9,7 @@ import { UsersModule } from '../users/users.module';
 import { CommonModule } from '../common/common.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { GoogleStrategy } from './strategies/google.strategy';
+import { TestEmailController } from './test-email.controller';
 
 @Module({
   imports: [
@@ -54,7 +55,7 @@ import { GoogleStrategy } from './strategies/google.strategy';
       inject: [ConfigService],
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, TestEmailController],
   providers: [AuthService, RegistrationService, JwtStrategy, GoogleStrategy],
   exports: [AuthService],
 })
