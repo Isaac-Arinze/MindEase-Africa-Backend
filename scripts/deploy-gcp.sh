@@ -50,7 +50,7 @@ gcloud run deploy ${SERVICE_NAME} \
   --min-instances 0 \
   --max-instances 10 \
   --timeout 300 \
-  --set-env-vars "NODE_ENV=production,PORT=3000" \
+  --set-env-vars "NODE_ENV=production" \
   --add-env-vars "DATABASE_URL=postgresql://postgres:Mindease@20@34.44.145.197:5432/mindease_db?sslmode=require" \
   --add-env-vars "JWT_SECRET=flexwarecon01234567890flexwarecon0987654321flexwareconw6789012345567890flexwareconr098765fpg01234567890flexwareconr0987654321econ678901" \
   --add-env-vars "JWT_EXPIRATION=60000000" \
