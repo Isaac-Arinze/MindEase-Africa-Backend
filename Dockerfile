@@ -4,33 +4,33 @@ WORKDIR /app
 # Copy package files first for caching
 COPY package*.json ./
 
-# Install all dependencies (including dev) – Prisma CLI lives here
+# Install ALL dependencies (prod + dev) — Prisma CLI needed here
 RUN npm ci
 
-# Copy the rest of the source
+# Copy full project
 COPY . .
 
 # Generate Prisma client BEFORE building
 RUN npx prisma generate
 
-# Build the project
+# Build NestJS
 RUN npm run build
 
 
-# ----------- PRODUCTION IMAGE -------------
+# -------- PRODUCTION IMAGE --------
 FROM node:20-alpine
 WORKDIR /app
 
-# Only install production deps
+# Install ONLY production deps
 COPY package*.json ./
 RUN npm ci --only=production
 
-# Copy built app
+# Copy built output
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
-# REMOVE HEALTHCHECK – Cloud Run handles this
-# COPY healthcheck.js ./
+# Copy Prisma client + engines
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 
 EXPOSE 3000
 
