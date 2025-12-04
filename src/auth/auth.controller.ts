@@ -37,12 +37,17 @@ import {
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { SkipKycCheck } from '../common/decorators/skip-kyc-check.decorator';
 import { AuthGuard } from '@nestjs/passport';
+import { UsersService } from '../users/users.service';
+import * as bcrypt from 'bcryptjs';
 
 @ApiTags('Authentication')
 @Controller('auth')
 @SkipKycCheck()
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private usersService: UsersService
+  ) {}
 
   @Post('register')
   @ApiOperation({
@@ -131,17 +136,49 @@ export class AuthController {
     };
   }
 
+  @Post('test-auth')
+  @ApiOperation({ summary: 'Test authentication (debug endpoint)' })
+  async testAuth(@Body() credentials: { email: string; password: string }) {
+    // Direct test with known hash
+    const knownHash = '$2a$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW'; // 'admin@123'
+    const isMatch = await bcrypt.compare(credentials.password, knownHash);
+    
+    // Test with user from DB
+    const user = await this.usersService.findByEmail(credentials.email);
+    let dbMatch = false;
+    if (user) {
+      dbMatch = await bcrypt.compare(credentials.password, user.password);
+    }
+
+    return {
+      input: {
+        email: credentials.email,
+        passwordLength: credentials.password.length
+      },
+      knownHash: {
+        match: isMatch,
+        hash: knownHash
+      },
+      database: {
+        userExists: !!user,
+        passwordMatch: dbMatch,
+        storedHash: user ? user.password.substring(0, 30) + '...' : null
+      },
+      environment: {
+        nodeEnv: process.env.NODE_ENV,
+        bcryptVersion: 'bcryptjs'
+      }
+    };
+  }
+
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout user' })
   async logout(@Req() req: AuthenticatedRequest) {
-    const result = await this.authService.logout(req.user.id);
-    return {
-      success: true,
-      ...result,
-    };
+    const userId = req.user.id;
+    await this.authService.logout(userId);
+    return { message: 'Logged out successfully' };
   }
 
   @Post('forgot-password')

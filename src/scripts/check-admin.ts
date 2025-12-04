@@ -2,7 +2,7 @@ import { DataSource } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 import { Profile } from '../users/entities/profile.entity';
 import { KycDocument } from '../kyc/entities/kyc-document.entity';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 async function checkAdmin() {
   const AppDataSource = new DataSource({

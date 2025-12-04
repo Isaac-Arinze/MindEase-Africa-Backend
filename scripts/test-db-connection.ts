@@ -6,42 +6,105 @@ import { join } from 'path';
 dotenv.config();
 
 /**
+ * Parse DATABASE_URL if provided, otherwise use individual environment variables
+ */
+function parseDatabaseConfig(): {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  database: string;
+} {
+  // If DATABASE_URL is provided, parse it
+  if (process.env.DATABASE_URL) {
+    try {
+      // Handle both postgres:// and postgresql:// URLs
+      let databaseUrl = process.env.DATABASE_URL;
+      if (databaseUrl.startsWith('postgres://')) {
+        databaseUrl = databaseUrl.replace('postgres://', 'postgresql://');
+      }
+      const url = new URL(databaseUrl);
+      return {
+        host: url.hostname,
+        port: parseInt(url.port || '5432', 10),
+        username: decodeURIComponent(url.username),
+        password: decodeURIComponent(url.password),
+        database: url.pathname.replace('/', '').split('?')[0], // Remove query params
+      };
+    } catch (error) {
+      console.warn('Failed to parse DATABASE_URL, falling back to individual env vars:', error);
+    }
+  }
+
+  // Fall back to individual environment variables
+  return {
+    host: process.env.DB_HOST || 'localhost',
+    port: parseInt(process.env.DB_PORT || '5432', 10),
+    username: process.env.DB_USERNAME || 'postgres',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || process.env.DB_DATABASE || 'mindease_db',
+  };
+}
+
+/**
  * Database Connection Diagnostic Script
  * 
- * This script tests your connection to Supabase PostgreSQL database
+ * This script tests your connection to PostgreSQL database (GCP Cloud SQL, Supabase, etc.)
  * and verifies that all tables are visible to the application.
  */
 async function testDatabaseConnection() {
   console.log('🔍 Starting Database Connection Diagnostics...\n');
   
+  const dbConfig = parseDatabaseConfig();
+  
+  // Determine if SSL should be enabled
+  const hostToCheck = dbConfig.host || process.env.DB_HOST || '';
+  const isGCPCloudSQL = 
+    hostToCheck === '34.44.145.197' ||
+    hostToCheck.includes('gcp') || 
+    hostToCheck.includes('cloudsql') ||
+    hostToCheck.includes('googleapis.com') ||
+    process.env.GCP_CLOUD_SQL === 'true';
+  
+  const isCloudProvider = 
+    hostToCheck.includes('supabase') ||
+    hostToCheck.includes('render.com') ||
+    hostToCheck.includes('neon.tech') ||
+    hostToCheck.includes('amazonaws.com') ||
+    hostToCheck.includes('azure.com') ||
+    process.env.DATABASE_URL?.includes('sslmode=require') ||
+    process.env.DATABASE_URL?.includes('ssl=true');
+  
+  const shouldUseSSL = 
+    process.env.DB_SSL !== 'false' && 
+    (isGCPCloudSQL || isCloudProvider || process.env.DB_SSL === 'true');
+  
   // Display current configuration
   console.log('📋 Current Configuration:');
-  console.log('  Host:', process.env.DB_HOST);
-  console.log('  Port:', process.env.DB_PORT);
-  console.log('  Database:', process.env.DB_NAME);
-  console.log('  Username:', process.env.DB_USERNAME);
+  console.log('  Host:', dbConfig.host);
+  console.log('  Port:', dbConfig.port);
+  console.log('  Database:', dbConfig.database);
+  console.log('  Username:', dbConfig.username);
   console.log('  Schema:', process.env.DB_SCHEMA || 'public');
-  console.log('  SSL:', process.env.DB_HOST?.includes('supabase.co') ? 'Enabled' : 'Disabled');
+  console.log('  SSL:', shouldUseSSL ? 'Enabled' : 'Disabled');
+  console.log('  Provider:', isGCPCloudSQL ? 'GCP Cloud SQL' : isCloudProvider ? 'Cloud Provider' : 'Local/Other');
   console.log('');
 
   // Create a test connection
   const dataSource = new DataSource({
     type: 'postgres',
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432', 10),
-    username: process.env.DB_USERNAME || 'postgres',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'mindease_db',
+    host: dbConfig.host,
+    port: dbConfig.port,
+    username: dbConfig.username,
+    password: dbConfig.password,
+    database: dbConfig.database,
     schema: process.env.DB_SCHEMA || 'public',
     entities: [join(__dirname, '../src/**/*.entity{.ts,.js}')],
-    ssl:
-      process.env.DB_HOST && process.env.DB_HOST.includes('supabase.co')
-        ? { rejectUnauthorized: false }
-        : false,
+    ssl: shouldUseSSL ? { rejectUnauthorized: false } : false,
     extra: {
       options: '-c search_path=public',
       max: 5,
-      connectionTimeoutMillis: 10000,
+      connectionTimeoutMillis: 30000, // Increased for cloud connections
     },
   });
 

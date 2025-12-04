@@ -8,7 +8,7 @@ import { KycStatus } from '../auth/enums/kyc-status.enum';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 import { KycDocument } from '../kyc/entities/kyc-document.entity';
 import { KycVerificationDto } from './dto/kyc-verification.dto';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { CreateUserAdminDto } from './dto/create-user-admin.dto';
 
 @Injectable()

@@ -3,7 +3,7 @@ import { AppModule } from '../../app.module';
 import { UsersService } from '../../users/users.service';
 import { UserRole } from '../../users/entities/user.entity';
 import { KycStatus } from '../../auth/enums/kyc-status.enum';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 /**
  * Script to create an admin user

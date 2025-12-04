@@ -16,7 +16,7 @@ import {
 import { AppLoggerService } from '../common/services/logger.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
@@ -47,6 +47,15 @@ export class AuthService {
     private emailService: EmailService,
     private logger: AppLoggerService,
   ) {}
+
+  private async verifyPassword(plainTextPassword: string, hashedPassword: string): Promise<boolean> {
+    try {
+      return await bcrypt.compare(plainTextPassword, hashedPassword);
+    } catch (error) {
+      console.error('Error comparing passwords:', error);
+      return false;
+    }
+  }
 
   /**
    * Legacy register method - maintained for backward compatibility
@@ -251,36 +260,60 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
+    // Normalize email
+    const email = loginDto.email.toLowerCase().trim();
+    this.logger.log(`Login attempt for: ${email}`, 'AuthService');
+    
     // Find user
-    const user = await this.usersService.findByEmail(loginDto.email);
+    const user = await this.usersService.findByEmail(email);
     if (!user) {
+      this.logger.warn(`User not found: ${email}`, 'AuthService');
       throw new AuthenticationException(
         'Invalid credentials',
-        { email: loginDto.email },
+        { email },
         this.logger.getCorrelationId(),
       );
     }
 
+    // Debug info
+    this.logger.debug(`User found: ${JSON.stringify({
+      id: user.id,
+      email: user.email,
+      isActive: user.isActive,
+      isVerified: user.isVerified,
+      hasPassword: !!user.password,
+      passwordHash: user.password?.substring(0, 10) + '...'
+    })}`, 'AuthService');
+
     // Check if account is active
     if (!user.isActive) {
+      this.logger.warn(`Login attempt for inactive user: ${user.id}`, 'AuthService');
       throw new UnauthorizedException('Account is suspended');
     }
 
     // Check if email is verified
     if (!user.isVerified) {
+      this.logger.warn(`Login attempt with unverified email: ${user.id}`, 'AuthService');
       throw new UnauthorizedException(
         'Please verify your email address before logging in',
       );
     }
 
     // Verify password
-    const isPasswordValid = await bcrypt.compare(
-      loginDto.password,
-      user.password,
-    );
+    this.logger.debug('Verifying password...', 'AuthService');
+    const isPasswordValid = await this.verifyPassword(loginDto.password, user.password);
+    this.logger.debug(`Password valid: ${isPasswordValid}`, 'AuthService');
+    
     if (!isPasswordValid) {
+      // Log additional debug info
+      const testHash = await bcrypt.hash(loginDto.password, 10);
+      this.logger.debug(`Test hash of input: ${testHash}`, 'AuthService');
+      this.logger.debug(`Hash comparison result: ${testHash === user.password}`, 'AuthService');
+      this.logger.warn(`Invalid password for user: ${user.id}`, 'AuthService');
       throw new UnauthorizedException('Invalid credentials');
     }
+
+    console.log('Login successful for user:', user.id);
 
     // Generate tokens
     const tokens = await this.generateTokens(user.id, user.email, user.role);
