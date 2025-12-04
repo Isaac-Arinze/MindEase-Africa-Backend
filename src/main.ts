@@ -46,8 +46,8 @@ async function bootstrap() {
 
     const port = process.env.PORT || 3000;
 
-    // Start listening immediately, don't wait for database
-    await app.listen(port);
+    // Start listening on 0.0.0.0 for Cloud Run compatibility
+    await app.listen(port, '0.0.0.0');
 
     console.log(`� Server running on http://localhost:${port}`);
     console.log(`�📚 API Docs available at http://localhost:${port}/api/docs`);
