@@ -3,7 +3,7 @@ const http = require('http');
 const options = {
   hostname: 'localhost',
   port: 3000,
-  path: '/api/v1/health',
+  path: '/api/v1/',
   method: 'GET',
   timeout: 2000
 };
