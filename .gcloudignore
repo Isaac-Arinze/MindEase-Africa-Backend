@@ -24,7 +24,6 @@ coverage
 test
 *.spec.ts
 *.e2e-spec.ts
-tsconfig.json
 tsconfig.build.json
 nest-cli.json
 eslint.config.mjs
@@ -35,4 +34,3 @@ render.yaml
 scripts
 RENDER_ENV_VARIABLES.txt
 OTP_PLAIN_TEXT_CHANGES.md
-
