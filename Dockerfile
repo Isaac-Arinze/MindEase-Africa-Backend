@@ -1,40 +1,37 @@
 FROM node:20-alpine AS builder
-
 WORKDIR /app
 
-# Copy everything first
-COPY . .
+# Copy package files first for caching
+COPY package*.json ./
 
-# Install dependencies
+# Install all dependencies (including dev) – Prisma CLI lives here
 RUN npm ci
 
-# Build
+# Copy the rest of the source
+COPY . .
+
+# Generate Prisma client BEFORE building
+RUN npx prisma generate
+
+# Build the project
 RUN npm run build
 
-# Verify
-RUN if [ ! -f "dist/main.js" ]; then \
-      echo "Build failed - dist/main.js not found"; \
-      echo "Contents of directory:"; \
-      ls -la; \
-      echo "Checking for dist:"; \
-      ls -la dist/ 2>/dev/null || echo "No dist directory"; \
-      exit 1; \
-    fi
 
+# ----------- PRODUCTION IMAGE -------------
 FROM node:20-alpine
-
 WORKDIR /app
 
+# Only install production deps
 COPY package*.json ./
 RUN npm ci --only=production
 
+# Copy built app
 COPY --from=builder /app/dist ./dist
-COPY healthcheck.js ./
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+
+# REMOVE HEALTHCHECK – Cloud Run handles this
+# COPY healthcheck.js ./
 
 EXPOSE 3000
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node healthcheck.js
 
 CMD ["node", "dist/main.js"]
