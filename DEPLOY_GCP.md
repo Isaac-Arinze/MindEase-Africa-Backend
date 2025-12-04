@@ -44,20 +44,20 @@ gcloud run deploy mindease-api \
   --min-instances 0 \
   --max-instances 10 \
   --set-env-vars "NODE_ENV=production,PORT=3000" \
-  --add-env-vars "DATABASE_URL=postgresql://postgres:Mindease@20@34.44.145.197:5432/mindease_db?sslmode=require" \
-  --add-env-vars "JWT_SECRET=your-super-secret-key-change-this-in-production" \
-  --add-env-vars "JWT_EXPIRATION=1d" \
-  --add-env-vars "REFRESH_TOKEN_SECRET=your-refresh-token-secret" \
-  --add-env-vars "REFRESH_TOKEN_EXPIRATION=7d" \
-  --add-env-vars "SMTP_HOST=smtp-relay.brevo.com" \
-  --add-env-vars "SMTP_PORT=587" \
-  --add-env-vars "SMTP_SECURE=false" \
-  --add-env-vars "SMTP_USER=99ef2e001@smtp-brevo.com" \
-  --add-env-vars "SMTP_PASSWORD=xsmtpsib-d92877fe9a87ba66df9cb0f2fb8245a177e3db38e5dfb58f32c84b6812da117f-LOzcPQ5ZozAibZBh" \
-  --add-env-vars "MAIL_FROM=skytecomputer@gmail.com" \
-  --add-env-vars "MAIL_FROM_NAME=MindEase Africa" \
-  --add-env-vars "FRONTEND_URL=https://your-frontend-url.com" \
-  --add-env-vars "EMAIL_ALLOW_FALLBACK=true"
+  --set-env-vars "DATABASE_URL=postgresql://postgres:Mindease@20@34.44.145.197:5432/mindease_db?sslmode=require" \
+  --set-env-vars "JWT_SECRET=your-super-secret-key-change-this-in-production" \
+  --set-env-vars "JWT_EXPIRATION=1d" \
+  --set-env-vars "REFRESH_TOKEN_SECRET=your-refresh-token-secret" \
+  --set-env-vars "REFRESH_TOKEN_EXPIRATION=7d" \
+  --set-env-vars "SMTP_HOST=smtp-relay.brevo.com" \
+  --set-env-vars "SMTP_PORT=587" \
+  --set-env-vars "SMTP_SECURE=false" \
+  --set-env-vars "SMTP_USER=99ef2e001@smtp-brevo.com" \
+  --set-env-vars "SMTP_PASSWORD=xsmtpsib-d92877fe9a87ba66df9cb0f2fb8245a177e3db38e5dfb58f32c84b6812da117f-LOzcPQ5ZozAibZBh" \
+  --set-env-vars "MAIL_FROM=skytecomputer@gmail.com" \
+  --set-env-vars "MAIL_FROM_NAME=MindEase Africa" \
+  --set-env-vars "FRONTEND_URL=https://your-frontend-url.com" \
+  --set-env-vars "EMAIL_ALLOW_FALLBACK=true"
 ```
 
 ### Step 4: Get Your Live URL

@@ -51,22 +51,22 @@ gcloud run deploy $SERVICE_NAME `
   --max-instances 10 `
   --timeout 300 `
   --set-env-vars "NODE_ENV=production,PORT=3000" `
-  --add-env-vars "DATABASE_URL=postgresql://postgres:Mindease@20@34.44.145.197:5432/mindease_db?sslmode=require" `
-  --add-env-vars "JWT_SECRET=flexwarecon01234567890flexwarecon0987654321flexwareconw6789012345567890flexwareconr098765fpg01234567890flexwareconr0987654321econ678901" `
-  --add-env-vars "JWT_EXPIRATION=60000000" `
-  --add-env-vars "REFRESH_TOKEN_SECRET=flexwarecon01234567890flexwarecon0987654321flexwareconw6789012345567890flexwareconr098765fpg01234567890flexwareconr0987654321econ678901" `
-  --add-env-vars "REFRESH_TOKEN_EXPIRATION=86400000" `
-  --add-env-vars "FRONTEND_URL=https://mnd-ease-africa-frontend.vercel.app" `
-  --add-env-vars "SMTP_HOST=smtp-relay.brevo.com" `
-  --add-env-vars "SMTP_PORT=587" `
-  --add-env-vars "SMTP_SECURE=false" `
-  --add-env-vars "SMTP_USER=99ef2e001@smtp-brevo.com" `
-  --add-env-vars "SMTP_PASSWORD=xsmtpsib-d92877fe9a87ba66df9cb0f2fb8245a177e3db38e5dfb58f32c84b6812da117f-LOzcPQ5ZozAibZBh" `
-  --add-env-vars "MAIL_FROM=skytecomputer@gmail.com" `
-  --add-env-vars "MAIL_FROM_NAME=MindEase Africa" `
-  --add-env-vars "EMAIL_ALLOW_FALLBACK=true" `
-  --add-env-vars "GOOGLE_CLIENT_ID=228783255239-1r20mt6fdufo8g8bn12nh0c3n4vr4o32.apps.googleusercontent.com" `
-  --add-env-vars "GOOGLE_CLIENT_SECRET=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"
+  --set-env-vars "DATABASE_URL=postgresql://postgres:Mindease@20@34.44.145.197:5432/mindease_db?sslmode=require" `
+  --set-env-vars "JWT_SECRET=flexwarecon01234567890flexwarecon0987654321flexwareconw6789012345567890flexwareconr098765fpg01234567890flexwareconr0987654321econ678901" `
+  --set-env-vars "JWT_EXPIRATION=60000000" `
+  --set-env-vars "REFRESH_TOKEN_SECRET=flexwarecon01234567890flexwarecon0987654321flexwareconw6789012345567890flexwareconr098765fpg01234567890flexwareconr0987654321econ678901" `
+  --set-env-vars "REFRESH_TOKEN_EXPIRATION=86400000" `
+  --set-env-vars "FRONTEND_URL=https://mnd-ease-africa-frontend.vercel.app" `
+  --set-env-vars "SMTP_HOST=smtp-relay.brevo.com" `
+  --set-env-vars "SMTP_PORT=587" `
+  --set-env-vars "SMTP_SECURE=false" `
+  --set-env-vars "SMTP_USER=99ef2e001@smtp-brevo.com" `
+  --set-env-vars "SMTP_PASSWORD=xsmtpsib-d92877fe9a87ba66df9cb0f2fb8245a177e3db38e5dfb58f32c84b6812da117f-LOzcPQ5ZozAibZBh" `
+  --set-env-vars "MAIL_FROM=skytecomputer@gmail.com" `
+  --set-env-vars "MAIL_FROM_NAME=MindEase Africa" `
+  --set-env-vars "EMAIL_ALLOW_FALLBACK=true" `
+  --set-env-vars "GOOGLE_CLIENT_ID=228783255239-1r20mt6fdufo8g8bn12nh0c3n4vr4o32.apps.googleusercontent.com" `
+  --set-env-vars "GOOGLE_CLIENT_SECRET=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"
 
 # Get service URL
 $SERVICE_URL = gcloud run services describe $SERVICE_NAME --region $REGION --format 'value(status.url)'
