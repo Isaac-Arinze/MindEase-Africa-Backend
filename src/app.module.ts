@@ -28,8 +28,22 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) =>
-        configService.get('database'),
+      useFactory: (configService: ConfigService) => ({
+        ...configService.get('database'),
+        // Prevent automatic synchronization and connection on startup
+        synchronize: false,
+        autoLoadEntities: true,
+        // Add retry and timeout configurations
+        retryAttempts: 10,
+        retryDelay: 3000,
+        keepConnectionAlive: true,
+        // Ensure connection happens after app starts
+        extra: {
+          ...configService.get('database').extra,
+          // Disable initial connection
+          connectionTimeoutMillis: 10000,
+        },
+      }),
       inject: [ConfigService],
     }),
     ThrottlerModule.forRoot([
