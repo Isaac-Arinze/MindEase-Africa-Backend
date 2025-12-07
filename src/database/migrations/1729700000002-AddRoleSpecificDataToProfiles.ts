@@ -6,6 +6,15 @@ export class AddRoleSpecificDataToProfiles1729700000002
   name = 'AddRoleSpecificDataToProfiles1729700000002';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    // If the profiles table doesn't exist yet (fresh database), skip this migration.
+    const hasProfilesTable = await queryRunner.hasTable('profiles');
+    if (!hasProfilesTable) {
+      console.log(
+        'ℹ️ Skipping AddRoleSpecificDataToProfiles1729700000002: "profiles" table does not exist yet.',
+      );
+      return;
+    }
+
     // Check if roleSpecificData column exists
     const table = await queryRunner.getTable('profiles');
     const hasRoleSpecificData = table?.columns.find(

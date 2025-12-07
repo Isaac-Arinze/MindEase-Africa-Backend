@@ -4,6 +4,15 @@ export class AddOtpFields1729700000003 implements MigrationInterface {
   name = 'AddOtpFields1729700000003';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    // If the users table doesn't exist yet (fresh database), skip this migration.
+    const hasUsersTable = await queryRunner.hasTable('users');
+    if (!hasUsersTable) {
+      console.log(
+        'ℹ️ Skipping AddOtpFields1729700000003: "users" table does not exist yet.',
+      );
+      return;
+    }
+
     // Check if columns exist before adding
     const table = await queryRunner.getTable('users');
     const hasVerificationOtp = table?.columns.find(

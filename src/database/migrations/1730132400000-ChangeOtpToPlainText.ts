@@ -2,6 +2,14 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class ChangeOtpToPlainText1730132400000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const hasUsersTable = await queryRunner.hasTable('users');
+    if (!hasUsersTable) {
+      console.log(
+        'ℹ️ Skipping ChangeOtpToPlainText1730132400000: "users" table does not exist yet.',
+      );
+      return;
+    }
+
     // Change verification_otp column from VARCHAR(64) to VARCHAR(10)
     await queryRunner.query(`
       ALTER TABLE "public"."users" 

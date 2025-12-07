@@ -4,6 +4,14 @@ export class FixOtpColumnLength1729700000004 implements MigrationInterface {
   name = 'FixOtpColumnLength1729700000004';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const hasUsersTable = await queryRunner.hasTable('users');
+    if (!hasUsersTable) {
+      console.log(
+        'ℹ️ Skipping FixOtpColumnLength1729700000004: "users" table does not exist yet.',
+      );
+      return;
+    }
+
     // Alter verificationOtp column to accept 64 characters (SHA-256 hash length)
     await queryRunner.query(`
       ALTER TABLE "users" 
