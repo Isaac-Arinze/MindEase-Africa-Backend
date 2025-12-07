@@ -10,8 +10,6 @@ import {
   AuthorizationException,
   ConflictException as CustomConflictException,
   NotFoundException as CustomNotFoundException,
-  BusinessLogicException,
-  ValidationException,
 } from '../common/exceptions/base.exception';
 import { AppLoggerService } from '../common/services/logger.service';
 import { JwtService } from '@nestjs/jwt';

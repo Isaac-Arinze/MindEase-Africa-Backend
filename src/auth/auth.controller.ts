@@ -302,9 +302,9 @@ export class AuthController {
   @Get('google/callback')
   @UseGuards(AuthGuard('google'))
   @ApiOperation({ summary: 'Google OAuth callback' })
-  async googleAuthRedirect(@Req() req, @Res() res: Response) {
+  async googleAuthRedirect(@Req() _req, @Res() res: Response) {
     try {
-      const result = await this.authService.loginWithGoogle(req.user);
+      const result = await this.authService.loginWithGoogle(_req.user);
       return res.json({
         success: true,
         message: 'Google authentication successful',
