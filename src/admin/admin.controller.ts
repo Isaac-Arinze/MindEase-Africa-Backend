@@ -27,7 +27,7 @@ import { Role } from '../auth/enums/role.enum';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 import { KycVerificationDto } from './dto/kyc-verification.dto';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
-import { User } from '../users/entities/user.entity';
+import { User, UserRole } from '../users/entities/user.entity';
 import { CreateUserAdminDto } from './dto/create-user-admin.dto';
 
 @ApiTags('Admin')
@@ -42,7 +42,10 @@ export class AdminController {
 
   @Get('kyc/pending')
   @ApiOperation({ summary: 'Get all pending KYC submissions' })
-  @ApiResponse({ status: 200, description: 'Pending KYC submissions retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pending KYC submissions retrieved successfully',
+  })
   async getPendingKycSubmissions() {
     return this.adminService.getPendingKycSubmissions();
   }
@@ -50,7 +53,10 @@ export class AdminController {
   @Get('kyc/user/:userId')
   @ApiOperation({ summary: 'Get KYC details for a specific user' })
   @ApiParam({ name: 'userId', description: 'User ID', type: String })
-  @ApiResponse({ status: 200, description: 'KYC details retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'KYC details retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getUserKycDetails(@Param('userId') userId: string) {
     return this.adminService.getUserKycDetails(userId);
@@ -60,7 +66,10 @@ export class AdminController {
   @ApiOperation({ summary: 'Verify user KYC' })
   @ApiParam({ name: 'userId', description: 'User ID', type: String })
   @ApiBody({ type: KycVerificationDto })
-  @ApiResponse({ status: 200, description: 'KYC verification processed successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'KYC verification processed successfully',
+  })
   @ApiResponse({ status: 400, description: 'Invalid KYC status' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async verifyUserKyc(
@@ -68,7 +77,7 @@ export class AdminController {
     @Body() verificationDto: KycVerificationDto,
   ) {
     // Validate status
-    if (!Object.values(KycStatus).includes(verificationDto.status as KycStatus)) {
+    if (!Object.values(KycStatus).includes(verificationDto.status)) {
       throw new BadRequestException('Invalid KYC status');
     }
 
@@ -168,8 +177,8 @@ export class AdminController {
 
   @Post('users')
   @ApiOperation({ summary: 'Create a new user (Admin only)' })
-  @ApiResponse({ 
-    status: 201, 
+  @ApiResponse({
+    status: 201,
     description: 'User created successfully',
     type: User,
   })
@@ -177,18 +186,19 @@ export class AdminController {
   @ApiResponse({ status: 409, description: 'Email or username already in use' })
   async createUser(@Body() createUserDto: CreateUserAdminDto) {
     const user = await this.adminService.createUser(createUserDto);
-    
+
     return {
       message: 'User created successfully',
       data: user,
       nextSteps: [
         'User needs to complete their profile',
-        ...(createUserDto.role !== 'user' ? ['User needs to complete KYC verification'] : []),
-        ...(createUserDto.sendVerificationEmail ? 
-          ['Verification email sent with temporary password'] : 
-          ['Please provide the temporary password to the user']
-        )
-      ]
+        ...(createUserDto.role !== UserRole.USER
+          ? ['User needs to complete KYC verification']
+          : []),
+        ...(createUserDto.sendVerificationEmail
+          ? ['Verification email sent with temporary password']
+          : ['Please provide the temporary password to the user']),
+      ],
     };
   }
 

@@ -1,19 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import * as cloudinary from 'cloudinary';
 import { Readable } from 'stream';
 
 type CloudinaryResponse = {
   secure_url: string;
   public_id: string;
-  [key: string]: any;
-};
+} & Record<string, unknown>;
 
 type UploadOptions = Omit<cloudinary.UploadApiOptions, 'resource_type'> & {
   folder?: string;
   public_id?: string;
   resource_type?: 'auto' | 'image' | 'video' | 'raw';
-  [key: string]: any;
-};
+} & Record<string, unknown>;
 
 type UploadParams = {
   file: Express.Multer.File;
@@ -28,7 +26,9 @@ export class CloudinaryService {
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
     if (!cloudName || !apiKey || !apiSecret) {
-      throw new Error('Cloudinary configuration is missing. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET environment variables.');
+      throw new Error(
+        'Cloudinary configuration is missing. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET environment variables.',
+      );
     }
 
     cloudinary.v2.config({
@@ -38,7 +38,10 @@ export class CloudinaryService {
     });
   }
 
-  async uploadFile({ file, options = {} }: UploadParams): Promise<CloudinaryResponse> {
+  async uploadFile({
+    file,
+    options = {},
+  }: UploadParams): Promise<CloudinaryResponse> {
     return new Promise<CloudinaryResponse>((resolve, reject) => {
       const uploadOptions: UploadOptions = {
         resource_type: 'auto',
@@ -48,7 +51,10 @@ export class CloudinaryService {
       const upload = cloudinary.v2.uploader.upload_stream(
         uploadOptions,
         (error, result) => {
-          if (error) return reject(error);
+          if (error)
+            return reject(
+              error instanceof Error ? error : new Error(String(error)),
+            );
           resolve(result as CloudinaryResponse);
         },
       );
@@ -60,11 +66,14 @@ export class CloudinaryService {
     });
   }
 
-  async deleteFile(publicId: string): Promise<any> {
-    return new Promise((resolve, reject) => {
+  async deleteFile(publicId: string): Promise<cloudinary.UploadApiResponse> {
+    return new Promise<cloudinary.UploadApiResponse>((resolve, reject) => {
       cloudinary.v2.uploader.destroy(publicId, (error, result) => {
-        if (error) return reject(error);
-        resolve(result);
+        if (error)
+          return reject(
+            error instanceof Error ? error : new Error(String(error)),
+          );
+        resolve(result as cloudinary.UploadApiResponse);
       });
     });
   }

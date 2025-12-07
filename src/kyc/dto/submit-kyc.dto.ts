@@ -351,26 +351,27 @@ export class KycDocumentDto {
   @IsEnum(DocumentType)
   documentType: DocumentType;
 
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'File to upload (if not providing URL)',
     type: 'string',
     format: 'binary',
-    required: false
+    required: false,
   })
   @IsOptional()
   file?: any;
 
-  @ApiProperty({ 
-    description: 'URL of an already uploaded document (if not uploading a file)',
-    required: false 
+  @ApiProperty({
+    description:
+      'URL of an already uploaded document (if not uploading a file)',
+    required: false,
   })
   @IsOptional()
   @IsUrl()
   documentUrl?: string;
 
-  @ApiProperty({ 
-    description: 'Public ID of the document in Cloudinary (for updates)', 
-    required: false 
+  @ApiProperty({
+    description: 'Public ID of the document in Cloudinary (for updates)',
+    required: false,
   })
   @IsOptional()
   @IsString()

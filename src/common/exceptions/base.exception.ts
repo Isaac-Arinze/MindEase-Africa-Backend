@@ -3,7 +3,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 export interface ErrorDetails {
   code: string;
   message: string;
-  details?: any;
+  details?: unknown;
   timestamp?: string;
   correlationId?: string;
 }
@@ -11,13 +11,13 @@ export interface ErrorDetails {
 export abstract class BaseException extends HttpException {
   public readonly errorCode: string;
   public readonly correlationId: string;
-  public readonly details?: any;
+  public readonly details?: unknown;
 
   constructor(
     errorCode: string,
     message: string,
     status: HttpStatus,
-    details?: any,
+    details?: unknown,
     correlationId?: string,
   ) {
     super(
@@ -43,7 +43,7 @@ export abstract class BaseException extends HttpException {
 export class ValidationException extends BaseException {
   constructor(
     message: string = 'Validation failed',
-    details?: any,
+    details?: unknown,
     correlationId?: string,
   ) {
     super(
@@ -59,7 +59,7 @@ export class ValidationException extends BaseException {
 export class AuthenticationException extends BaseException {
   constructor(
     message: string = 'Authentication failed',
-    details?: any,
+    details?: unknown,
     correlationId?: string,
   ) {
     super(
@@ -75,7 +75,7 @@ export class AuthenticationException extends BaseException {
 export class AuthorizationException extends BaseException {
   constructor(
     message: string = 'Insufficient permissions',
-    details?: any,
+    details?: unknown,
     correlationId?: string,
   ) {
     super(
@@ -103,7 +103,7 @@ export class NotFoundException extends BaseException {
 export class ConflictException extends BaseException {
   constructor(
     message: string = 'Resource already exists',
-    details?: any,
+    details?: unknown,
     correlationId?: string,
   ) {
     super(
@@ -151,7 +151,7 @@ export class ExternalServiceException extends BaseException {
 }
 
 export class DatabaseException extends BaseException {
-  constructor(operation: string, details?: any, correlationId?: string) {
+  constructor(operation: string, details?: unknown, correlationId?: string) {
     super(
       'DATABASE_ERROR',
       `Database operation failed: ${operation}`,

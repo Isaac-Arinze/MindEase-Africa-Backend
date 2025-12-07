@@ -9,7 +9,6 @@ import {
   AuthenticationException,
   AuthorizationException,
   ConflictException as CustomConflictException,
-  NotFoundException as CustomNotFoundException,
 } from '../common/exceptions/base.exception';
 import { AppLoggerService } from '../common/services/logger.service';
 import { JwtService } from '@nestjs/jwt';
@@ -47,7 +46,10 @@ export class AuthService {
     private logger: AppLoggerService,
   ) {}
 
-  private async verifyPassword(plainTextPassword: string, hashedPassword: string): Promise<boolean> {
+  private async verifyPassword(
+    plainTextPassword: string,
+    hashedPassword: string,
+  ): Promise<boolean> {
     try {
       return await bcrypt.compare(plainTextPassword, hashedPassword);
     } catch (error) {
@@ -271,7 +273,7 @@ export class AuthService {
     // Normalize email
     const email = loginDto.email.toLowerCase().trim();
     this.logger.log(`Login attempt for: ${email}`, 'AuthService');
-    
+
     // Find user
     const user = await this.usersService.findByEmail(email);
     if (!user) {
@@ -284,24 +286,33 @@ export class AuthService {
     }
 
     // Debug info
-    this.logger.debug(`User found: ${JSON.stringify({
-      id: user.id,
-      email: user.email,
-      isActive: user.isActive,
-      isVerified: user.isVerified,
-      hasPassword: !!user.password,
-      passwordHash: user.password?.substring(0, 10) + '...'
-    })}`, 'AuthService');
+    this.logger.debug(
+      `User found: ${JSON.stringify({
+        id: user.id,
+        email: user.email,
+        isActive: user.isActive,
+        isVerified: user.isVerified,
+        hasPassword: !!user.password,
+        passwordHash: user.password?.substring(0, 10) + '...',
+      })}`,
+      'AuthService',
+    );
 
     // Check if account is active
     if (!user.isActive) {
-      this.logger.warn(`Login attempt for inactive user: ${user.id}`, 'AuthService');
+      this.logger.warn(
+        `Login attempt for inactive user: ${user.id}`,
+        'AuthService',
+      );
       throw new UnauthorizedException('Account is suspended');
     }
 
     // Check if email is verified
     if (!user.isVerified) {
-      this.logger.warn(`Login attempt with unverified email: ${user.id}`, 'AuthService');
+      this.logger.warn(
+        `Login attempt with unverified email: ${user.id}`,
+        'AuthService',
+      );
       throw new UnauthorizedException(
         'Please verify your email address before logging in',
       );
@@ -309,14 +320,20 @@ export class AuthService {
 
     // Verify password
     this.logger.debug('Verifying password...', 'AuthService');
-    const isPasswordValid = await this.verifyPassword(loginDto.password, user.password);
+    const isPasswordValid = await this.verifyPassword(
+      loginDto.password,
+      user.password,
+    );
     this.logger.debug(`Password valid: ${isPasswordValid}`, 'AuthService');
-    
+
     if (!isPasswordValid) {
       // Log additional debug info
       const testHash = await bcrypt.hash(loginDto.password, 10);
       this.logger.debug(`Test hash of input: ${testHash}`, 'AuthService');
-      this.logger.debug(`Hash comparison result: ${testHash === user.password}`, 'AuthService');
+      this.logger.debug(
+        `Hash comparison result: ${testHash === user.password}`,
+        'AuthService',
+      );
       this.logger.warn(`Invalid password for user: ${user.id}`, 'AuthService');
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -615,7 +632,6 @@ export class AuthService {
     let user = await this.usersService.findByEmail(email);
 
     if (user) {
-     
       if (!user.isActive) {
         throw new UnauthorizedException('Account is suspended');
       }

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { EmailService } from '../email/email.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -28,16 +32,16 @@ export class AdminService {
    */
   async createUser(createUserDto: CreateUserAdminDto) {
     // Check if email already exists
-    const existingUser = await this.userRepository.findOne({ 
-      where: { email: createUserDto.email } 
+    const existingUser = await this.userRepository.findOne({
+      where: { email: createUserDto.email },
     });
     if (existingUser) {
       throw new BadRequestException('Email already in use');
     }
 
     // Check if username already exists
-    const existingUsername = await this.userRepository.findOne({ 
-      where: { username: createUserDto.username } 
+    const existingUsername = await this.userRepository.findOne({
+      where: { username: createUserDto.username },
     });
     if (existingUsername) {
       throw new BadRequestException('Username already in use');
@@ -47,50 +51,54 @@ export class AdminService {
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
     // Determine KYC status based on role
-    const kycStatus = createUserDto.role === UserRole.USER 
-      ? KycStatus.NOT_REQUIRED 
-      : KycStatus.PENDING;
+    const kycStatus =
+      createUserDto.role === UserRole.USER
+        ? KycStatus.NOT_REQUIRED
+        : KycStatus.PENDING;
 
     // Start transaction
-    return this.userRepository.manager.transaction(async (transactionalEntityManager) => {
-      // Create user
-      const user = this.userRepository.create({
-        email: createUserDto.email,
-        username: createUserDto.username,
-        password: hashedPassword,
-        role: createUserDto.role,
-        isVerified: true, // Admin-created users are auto-verified
-        isActive: true,
-        kycStatus,
-      });
-
-      const savedUser = await transactionalEntityManager.save(User, user);
-
-      // Create profile if name/phone provided
-      if (createUserDto.firstName || createUserDto.lastName) {
-        const profile = this.profileRepository.create({
-          user: savedUser,
-          firstName: createUserDto.firstName,
-          lastName: createUserDto.lastName,
-          phoneNumber: createUserDto.phoneNumber,
-          isProfileComplete: false,
+    return this.userRepository.manager.transaction(
+      async (transactionalEntityManager) => {
+        // Create user
+        const user = this.userRepository.create({
+          email: createUserDto.email,
+          username: createUserDto.username,
+          password: hashedPassword,
+          role: createUserDto.role,
+          isVerified: true, // Admin-created users are auto-verified
+          isActive: true,
+          kycStatus,
         });
-        await transactionalEntityManager.save(Profile, profile);
-      }
 
-      // Send verification email if requested
-      if (createUserDto.sendVerificationEmail) {
-        await this.emailService.sendUserConfirmation(
-          savedUser, 
-          createUserDto.password, // Send the plain password in the email
-          true // isAdminCreated
-        );
-      }
+        const savedUser = await transactionalEntityManager.save(User, user);
 
-      // Return user without sensitive data
-      const { password, ...result } = savedUser;
-      return result;
-    });
+        // Create profile if name/phone provided
+        if (createUserDto.firstName || createUserDto.lastName) {
+          const profile = this.profileRepository.create({
+            user: savedUser,
+            firstName: createUserDto.firstName,
+            lastName: createUserDto.lastName,
+            phoneNumber: createUserDto.phoneNumber,
+            isProfileComplete: false,
+          });
+          await transactionalEntityManager.save(Profile, profile);
+        }
+
+        // Send verification email if requested
+        if (createUserDto.sendVerificationEmail) {
+          await this.emailService.sendUserConfirmation(
+            savedUser,
+            createUserDto.password, // Send the plain password in the email
+            true, // isAdminCreated
+          );
+        }
+
+        // Return user without sensitive data
+        const { password: _password, ...result } = savedUser;
+        void _password;
+        return result;
+      },
+    );
   }
 
   /**
@@ -165,17 +173,19 @@ export class AdminService {
       order: { kycSubmittedAt: 'DESC' },
     });
 
-    return users.map(user => ({
+    return users.map((user) => ({
       id: user.id,
       email: user.email,
       role: user.role,
       kycStatus: user.kycStatus,
       kycSubmittedAt: user.kycSubmittedAt,
-      profile: user.profile ? {
-        firstName: user.profile.firstName,
-        lastName: user.profile.lastName,
-      } : null,
-      documents: user.kycDocuments?.map(doc => ({
+      profile: user.profile
+        ? {
+            firstName: user.profile.firstName,
+            lastName: user.profile.lastName,
+          }
+        : null,
+      documents: user.kycDocuments?.map((doc) => ({
         id: doc.id,
         documentType: doc.documentType,
         documentUrl: doc.documentUrl,
@@ -203,12 +213,14 @@ export class AdminService {
       kycVerifiedAt: user.kycVerifiedAt,
       kycRejectedAt: user.kycRejectedAt,
       kycRejectionReason: user.kycRejectionReason,
-      profile: user.profile ? {
-        firstName: user.profile.firstName,
-        lastName: user.profile.lastName,
-        phoneNumber: user.profile.phoneNumber,
-      } : null,
-      documents: user.kycDocuments?.map(doc => ({
+      profile: user.profile
+        ? {
+            firstName: user.profile.firstName,
+            lastName: user.profile.lastName,
+            phoneNumber: user.profile.phoneNumber,
+          }
+        : null,
+      documents: user.kycDocuments?.map((doc) => ({
         id: doc.id,
         documentType: doc.documentType,
         documentNumber: doc.documentNumber,
@@ -236,7 +248,7 @@ export class AdminService {
     }
 
     user.kycStatus = kycVerificationDto.status;
-    
+
     if (kycVerificationDto.status === KycStatus.VERIFIED) {
       user.kycVerifiedAt = new Date();
       user.isVerified = true;
@@ -253,7 +265,7 @@ export class AdminService {
         user.email,
         user.profile?.firstName || 'User',
         user.kycStatus,
-        kycVerificationDto.rejectionReason
+        kycVerificationDto.rejectionReason,
       );
     }
 

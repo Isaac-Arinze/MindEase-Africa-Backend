@@ -2,35 +2,16 @@ import {
   IsString,
   IsNumber,
   IsArray,
-  IsBoolean,
   IsEnum,
   Min,
   Max,
   ArrayMinSize,
   ValidateNested,
   IsNotEmpty,
-  IsOptional,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { RegisterIndividualDto } from './register-individual.dto';
-
-class EmergencyContactDto {
-  @ApiProperty({ example: 'Jane Doe' })
-  @IsString()
-  @IsNotEmpty()
-  name: string;
-
-  @ApiProperty({ example: '+2348012345678' })
-  @IsString()
-  @IsNotEmpty()
-  phone: string;
-
-  @ApiProperty({ example: 'Spouse' })
-  @IsString()
-  @IsNotEmpty()
-  relationship: string;
-}
 
 class CaregiverDataDto {
   @ApiProperty({

@@ -15,7 +15,10 @@ export class TestEmailController {
   async testEmail(@Query('email') email: string) {
     // Default to admin email if none provided
     const testEmail = email || 'admin@mindease.com';
-    const environment = this.configService.get<string>('NODE_ENV', 'development');
+    const environment = this.configService.get<string>(
+      'NODE_ENV',
+      'development',
+    );
 
     try {
       // Test basic email

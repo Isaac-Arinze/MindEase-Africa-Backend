@@ -29,16 +29,20 @@ export class RequestLoggingInterceptor implements NestInterceptor {
 
     // Log incoming request with body for debugging
     const requestBody = this.getRequestBodyToLog(request);
-    this.logger.log(`${method} ${url} - User: ${userId || 'Anonymous'} | IP: ${ip} | ${userAgent || 'Unknown'}`);
+    this.logger.log(
+      `${method} ${url} - User: ${userId || 'Anonymous'} | IP: ${ip} | ${userAgent || 'Unknown'}`,
+    );
     if (requestBody) {
       this.logger.debug(`Request body: ${JSON.stringify(requestBody)}`);
     }
 
     return next.handle().pipe(
       tap({
-        next: (responseData) => {
+        next: (_responseData) => {
           const duration = Date.now() - startTime;
-          this.logger.log(`${method} ${url} completed in ${duration}ms - Status: ${response.statusCode}`);
+          this.logger.log(
+            `${method} ${url} completed in ${duration}ms - Status: ${response.statusCode}`,
+          );
         },
         error: (error) => {
           const duration = Date.now() - startTime;
@@ -47,19 +51,19 @@ export class RequestLoggingInterceptor implements NestInterceptor {
 
           this.logger.error(
             `Request failed: ${method} ${url} | Duration: ${duration}ms | Status: ${statusCode} | Error: ${errorMessage} | IP: ${ip} | User: ${userId || 'Anonymous'}`,
-            error.stack
+            error.stack,
           );
         },
       }),
     );
   }
 
-  private getStatusCode(error: any, defaultStatus: number): number {
+  private getStatusCode(error: unknown, defaultStatus: number): number {
     if (error instanceof HttpException) {
       return error.getStatus();
     }
     // Check if it's a validation error (400 status)
-    if (error?.message === 'Validation failed') {
+    if (error instanceof Error && error.message === 'Validation failed') {
       return 400;
     }
     return defaultStatus;
@@ -80,8 +84,15 @@ export class RequestLoggingInterceptor implements NestInterceptor {
     const sanitizedBody = { ...request.body };
 
     // Remove sensitive fields
-    const sensitiveFields = ['password', 'confirmPassword', 'currentPassword', 'newPassword', 'token', 'otp'];
-    sensitiveFields.forEach(field => {
+    const sensitiveFields = [
+      'password',
+      'confirmPassword',
+      'currentPassword',
+      'newPassword',
+      'token',
+      'otp',
+    ];
+    sensitiveFields.forEach((field) => {
       if (sanitizedBody[field]) {
         sanitizedBody[field] = '[REDACTED]';
       }

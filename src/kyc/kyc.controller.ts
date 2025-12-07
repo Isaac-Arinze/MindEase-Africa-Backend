@@ -10,7 +10,6 @@ import {
   UseInterceptors,
   UploadedFiles,
   BadRequestException,
-  NotFoundException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -23,7 +22,7 @@ import {
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Request } from 'express';
 import { KycService } from './kyc.service';
-import { SubmitKycDto, KycDocumentDto } from './dto/kyc-submission.dto';
+import { KycDocumentDto } from './dto/kyc-submission.dto';
 import { VerifyKycDto } from './dto/verify-kyc.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -85,7 +84,8 @@ export class KycController {
         },
         therapistProfile: {
           type: 'string',
-          description: 'JSON string of therapist profile (required for THERAPIST role)',
+          description:
+            'JSON string of therapist profile (required for THERAPIST role)',
           example: JSON.stringify({
             specialization: 'Clinical Psychology',
             yearsOfExperience: 5,
@@ -95,7 +95,8 @@ export class KycController {
         },
         caregiverProfile: {
           type: 'string',
-          description: 'JSON string of caregiver profile (required for CAREGIVER role)',
+          description:
+            'JSON string of caregiver profile (required for CAREGIVER role)',
           example: JSON.stringify({
             experience: '3_5_YEARS',
             qualifications: ['First Aid Certified', 'CPR Certified'],
@@ -125,16 +126,22 @@ export class KycController {
   async submitKyc(
     @Req() req: RequestWithUser,
     @UploadedFiles() files: Express.Multer.File[],
-    @Body() body: Record<string, string>
+    @Body() body: Record<string, string>,
   ) {
     try {
       // Parse the JSON strings from form data
-      const documents = body.documents ? JSON.parse(body.documents) : [];
-      
+      const documents: KycDocumentDto[] = body.documents
+        ? (JSON.parse(body.documents) as KycDocumentDto[])
+        : [];
+
       // Parse role-specific profiles if they exist
       const profiles = {
-        therapistProfile: body.therapistProfile ? JSON.parse(body.therapistProfile) : undefined,
-        caregiverProfile: body.caregiverProfile ? JSON.parse(body.caregiverProfile) : undefined,
+        therapistProfile: body.therapistProfile
+          ? JSON.parse(body.therapistProfile)
+          : undefined,
+        caregiverProfile: body.caregiverProfile
+          ? JSON.parse(body.caregiverProfile)
+          : undefined,
         ngoProfile: body.ngoProfile ? JSON.parse(body.ngoProfile) : undefined,
       };
 
@@ -144,19 +151,25 @@ export class KycController {
       }
 
       if (files.length > 10) {
-        throw new BadRequestException('Maximum 10 files allowed per submission');
+        throw new BadRequestException(
+          'Maximum 10 files allowed per submission',
+        );
       }
 
       // Map files to documents
-      const documentsWithFiles = documents.map((doc: any, index: number) => {
-        if (!files[index]) {
-          throw new BadRequestException(`Missing file for document at index ${index}`);
-        }
-        return {
-          ...doc,
-          file: files[index]
-        };
-      });
+      const documentsWithFiles = documents.map(
+        (doc: any, index: number) => {
+          if (!files[index]) {
+            throw new BadRequestException(
+              `Missing file for document at index ${index}`,
+            );
+          }
+          return {
+            ...doc,
+            file: files[index],
+          };
+        },
+      );
 
       // Validate role-specific requirements
       const { role } = req.user;
@@ -170,13 +183,10 @@ export class KycController {
         throw new BadRequestException('NGO profile is required');
       }
 
-      const result = await this.kycService.submitKyc(
-        req.user.id,
-        {
-          documents: documentsWithFiles,
-          ...profiles
-        }
-      );
+      const result = await this.kycService.submitKyc(req.user.id, {
+        documents: documentsWithFiles,
+        ...profiles,
+      });
 
       return result;
     } catch (error) {
@@ -239,26 +249,26 @@ export class KycController {
           type: 'string',
           format: 'uuid',
           description: 'ID of the user whose KYC is being verified',
-          example: '123e4567-e89b-12d3-a456-426614174000'
+          example: '123e4567-e89b-12d3-a456-426614174000',
         },
         status: {
           type: 'string',
           enum: [KycStatus.VERIFIED, KycStatus.REJECTED],
           description: 'New status for the KYC verification',
-          example: KycStatus.VERIFIED
+          example: KycStatus.VERIFIED,
         },
         rejectionReason: {
           type: 'string',
           description: 'Required if status is REJECTED',
           example: 'Document quality is too low',
-          nullable: true
-        }
+          nullable: true,
+        },
       },
       example: {
         userId: '123e4567-e89b-12d3-a456-426614174000',
-        status: KycStatus.VERIFIED
-      }
-    }
+        status: KycStatus.VERIFIED,
+      },
+    },
   })
   @ApiResponse({
     status: 200,
@@ -274,7 +284,7 @@ export class KycController {
   @ApiResponse({ status: 404, description: 'User not found' })
   async verifyKyc(
     @Req() req: RequestWithUser,
-    @Body() verifyKycDto: VerifyKycDto
+    @Body() verifyKycDto: VerifyKycDto,
   ) {
     return this.kycService.verifyKyc(verifyKycDto);
   }

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { KycDocument } from './entities/kyc-document.entity';
@@ -27,13 +31,19 @@ export class KycService {
    * Check if a role requires KYC verification
    */
   static requiresKyc(role: UserRole): boolean {
-    return [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(role);
+    return [UserRole.THERAPIST, UserRole.CAREGIVER, UserRole.NGO].includes(
+      role,
+    );
   }
 
   /**
    * Upload document to Cloudinary
    */
-  private async uploadDocument(file: Express.Multer.File, userId: string, documentType: string) {
+  private async uploadDocument(
+    file: Express.Multer.File,
+    userId: string,
+    documentType: string,
+  ) {
     try {
       const uploadResult = await this.cloudinaryService.uploadFile({
         file,
@@ -55,7 +65,11 @@ export class KycService {
   /**
    * Submit KYC documents
    */
-  async submitKyc(userId: string, submitKycDto: SubmitKycDto, files?: Express.Multer.File[]) {
+  async submitKyc(
+    userId: string,
+    submitKycDto: SubmitKycDto,
+    files?: Express.Multer.File[],
+  ) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
       relations: ['profile'],
@@ -71,20 +85,25 @@ export class KycService {
     }
 
     // Check if KYC is already submitted and not rejected
-    if (user.kycStatus === KycStatus.PENDING || user.kycStatus === KycStatus.VERIFIED) {
+    if (
+      user.kycStatus === KycStatus.PENDING ||
+      user.kycStatus === KycStatus.VERIFIED
+    ) {
       throw new BadRequestException(`KYC is already ${user.kycStatus}`);
     }
 
-
-
     // For therapists, require therapist profile data
     if (user.role === UserRole.THERAPIST && !submitKycDto.therapistProfile) {
-      throw new BadRequestException('Therapist profile data is required for KYC submission');
+      throw new BadRequestException(
+        'Therapist profile data is required for KYC submission',
+      );
     }
 
     // For NGOs, require NGO profile data
     if (user.role === UserRole.NGO && !submitKycDto.ngoProfile) {
-      throw new BadRequestException('NGO profile data is required for KYC submission');
+      throw new BadRequestException(
+        'NGO profile data is required for KYC submission',
+      );
     }
 
     // Delete existing documents for this user
@@ -93,7 +112,7 @@ export class KycService {
     // Process documents
     const savedDocuments = [];
     const fileMap = new Map(
-      files?.map(file => [file.originalname, file]) || []
+      files?.map((file) => [file.originalname, file]) || [],
     );
 
     // Process each document
@@ -104,7 +123,11 @@ export class KycService {
       // Upload new file if provided
       if (doc.file && fileMap.has(doc.file)) {
         const file = fileMap.get(doc.file);
-        const uploadResult = await this.uploadDocument(file, userId, doc.documentType);
+        const uploadResult = await this.uploadDocument(
+          file,
+          userId,
+          doc.documentType,
+        );
         documentUrl = uploadResult.url;
         publicId = uploadResult.publicId;
       }
@@ -128,7 +151,10 @@ export class KycService {
     // Update user profile based on role
     if (user.role === UserRole.THERAPIST && submitKycDto.therapistProfile) {
       await this.updateTherapistProfile(user, submitKycDto.therapistProfile);
-    } else if (user.role === UserRole.CAREGIVER && submitKycDto.caregiverProfile) {
+    } else if (
+      user.role === UserRole.CAREGIVER &&
+      submitKycDto.caregiverProfile
+    ) {
       await this.updateCaregiverProfile(user, submitKycDto.caregiverProfile);
     } else if (user.role === UserRole.NGO && submitKycDto.ngoProfile) {
       await this.updateNgoProfile(user, submitKycDto.ngoProfile);
@@ -145,7 +171,7 @@ export class KycService {
         user.email,
         user.profile?.firstName || 'User',
         KycStatus.PENDING,
-        null
+        null,
       );
     }
 
@@ -162,7 +188,15 @@ export class KycService {
   async getKycStatus(userId: string) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id', 'role', 'kycStatus', 'kycSubmittedAt', 'kycVerifiedAt', 'kycRejectedAt', 'kycRejectionReason'],
+      select: [
+        'id',
+        'role',
+        'kycStatus',
+        'kycSubmittedAt',
+        'kycVerifiedAt',
+        'kycRejectedAt',
+        'kycRejectionReason',
+      ],
     });
 
     if (!user) {
@@ -186,8 +220,8 @@ export class KycService {
         documentNumber: doc.documentNumber,
         documentUrl: doc.documentUrl,
         issuedBy: doc.issuedBy,
-        issuedDate: (doc.issuedDate as Date)?.toISOString(),
-        expiryDate: (doc.expiryDate as Date)?.toISOString(),
+        issuedDate: doc.issuedDate?.toISOString(),
+        expiryDate: doc.expiryDate?.toISOString(),
         uploadedAt: doc.uploadedAt.toISOString(),
         updatedAt: doc.updatedAt?.toISOString(),
       })),
@@ -203,20 +237,22 @@ export class KycService {
     try {
       const users = await this.userRepository.find({
         where: { kycStatus: KycStatus.PENDING },
-        relations: ['profile']
+        relations: ['profile'],
       });
 
-      return users.map(user => ({
+      return users.map((user) => ({
         id: user.id,
         email: user.email,
         role: user.role,
         kycStatus: user.kycStatus,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
-        profile: user.profile ? {
-          firstName: user.profile.firstName,
-          lastName: user.profile.lastName,
-        } : undefined
+        profile: user.profile
+          ? {
+              firstName: user.profile.firstName,
+              lastName: user.profile.lastName,
+            }
+          : undefined,
       }));
     } catch (error) {
       console.error('Error fetching pending KYC submissions:', error);
@@ -242,7 +278,7 @@ export class KycService {
     // Update KYC status
     user.kycStatus = status;
     user.kycRejectionReason = rejectionReason;
-    
+
     // Update timestamps based on status
     const now = new Date();
     if (status === KycStatus.VERIFIED) {
@@ -251,7 +287,7 @@ export class KycService {
     } else if (status === KycStatus.REJECTED) {
       user.kycRejectedAt = now;
     }
-    
+
     await this.userRepository.save(user);
 
     // Send email notification
@@ -260,12 +296,12 @@ export class KycService {
         user.email,
         user.profile?.firstName || 'User',
         status,
-        rejectionReason
+        rejectionReason,
       );
     }
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       message: 'KYC verification updated successfully',
       kycStatus: status,
     };
@@ -274,7 +310,7 @@ export class KycService {
   /**
    * Check if user's KYC is verified
    */
-  async isKycVerified(userId: string): Promise<boolean> {        
+  async isKycVerified(userId: string): Promise<boolean> {
     const user = await this.userRepository.findOne({
       where: { id: userId },
       select: ['id', 'role', 'kycStatus'],
@@ -310,7 +346,9 @@ export class KycService {
       .getOne();
 
     if (existingLicense) {
-      throw new BadRequestException('License number already registered by another therapist');
+      throw new BadRequestException(
+        'License number already registered by another therapist',
+      );
     }
 
     const therapistData = {
@@ -337,16 +375,27 @@ export class KycService {
    * Update caregiver profile with KYC data
    */
   private async updateCaregiverProfile(user: User, caregiverProfile: any) {
-    const existingData = user.profile.roleSpecificData as any || {};
+    const existingData = (user.profile.roleSpecificData as any) || {};
 
     const caregiverData = {
       ...existingData,
-      supportGroupInterest: caregiverProfile.supportGroupInterest ?? existingData.supportGroupInterest,
-      preferredCommunicationMethod: caregiverProfile.preferredCommunicationMethod ?? existingData.preferredCommunicationMethod,
-      emergencyContactName: caregiverProfile.emergencyContactName ?? existingData.emergencyContactName,
-      emergencyContactPhone: caregiverProfile.emergencyContactPhone ?? existingData.emergencyContactPhone,
-      emergencyContactRelation: caregiverProfile.emergencyContactRelation ?? existingData.emergencyContactRelation,
-      additionalNotes: caregiverProfile.additionalNotes ?? existingData.additionalNotes,
+      supportGroupInterest:
+        caregiverProfile.supportGroupInterest ??
+        existingData.supportGroupInterest,
+      preferredCommunicationMethod:
+        caregiverProfile.preferredCommunicationMethod ??
+        existingData.preferredCommunicationMethod,
+      emergencyContactName:
+        caregiverProfile.emergencyContactName ??
+        existingData.emergencyContactName,
+      emergencyContactPhone:
+        caregiverProfile.emergencyContactPhone ??
+        existingData.emergencyContactPhone,
+      emergencyContactRelation:
+        caregiverProfile.emergencyContactRelation ??
+        existingData.emergencyContactRelation,
+      additionalNotes:
+        caregiverProfile.additionalNotes ?? existingData.additionalNotes,
     };
 
     await this.profilesRepository.update(user.profile.id, {
@@ -358,7 +407,7 @@ export class KycService {
    * Update NGO profile with KYC data
    */
   private async updateNgoProfile(user: User, ngoProfile: any) {
-    const existingData = user.profile.roleSpecificData as any || {};
+    const existingData = (user.profile.roleSpecificData as any) || {};
 
     const ngoData = {
       ...existingData,

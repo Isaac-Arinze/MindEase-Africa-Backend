@@ -1,17 +1,10 @@
 import {
   IsString,
-  IsNumber,
-  IsArray,
   IsEmail,
-  IsUrl,
   MinLength,
   MaxLength,
-  Min,
-  Max,
-  ArrayMinSize,
   ValidateNested,
   IsNotEmpty,
-  IsOptional,
   Matches,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
@@ -60,47 +53,6 @@ class AddressDto {
   @IsString()
   @IsNotEmpty()
   postalCode: string;
-}
-
-class OrganizationContactDto {
-  @ApiProperty({ example: 'info@ngo.org' })
-  @IsEmail()
-  @IsNotEmpty()
-  email: string;
-
-  @ApiProperty({ example: '+2348012345678' })
-  @IsString()
-  @Matches(/^\+[1-9]\d{1,14}$/)
-  @IsNotEmpty()
-  phone: string;
-
-  @ApiProperty({ type: AddressDto })
-  @ValidateNested()
-  @Type(() => AddressDto)
-  @IsNotEmpty()
-  address: AddressDto;
-}
-
-class SocialMediaLinksDto {
-  @ApiProperty({ example: 'https://facebook.com/ngo', required: false })
-  @IsOptional()
-  @IsUrl()
-  facebook?: string;
-
-  @ApiProperty({ example: 'https://twitter.com/ngo', required: false })
-  @IsOptional()
-  @IsUrl()
-  twitter?: string;
-
-  @ApiProperty({ example: 'https://linkedin.com/company/ngo', required: false })
-  @IsOptional()
-  @IsUrl()
-  linkedin?: string;
-
-  @ApiProperty({ example: 'https://instagram.com/ngo', required: false })
-  @IsOptional()
-  @IsUrl()
-  instagram?: string;
 }
 
 class NgoDataDto {

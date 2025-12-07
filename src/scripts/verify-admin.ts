@@ -22,7 +22,7 @@ async function verifyAdmin() {
     // Update the admin user to set isVerified to true
     const result = await AppDataSource.manager.query(
       `UPDATE users SET "isVerified" = true WHERE email = $1 RETURNING id, email, "isVerified"`,
-      ['admin@mindease.com']
+      ['admin@mindease.com'],
     );
 
     if (result && result.length > 0) {

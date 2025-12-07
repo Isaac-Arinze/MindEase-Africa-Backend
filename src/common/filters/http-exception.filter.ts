@@ -8,6 +8,17 @@ import {
 import { AppLoggerService } from '../services/logger.service';
 import { BaseException } from '../exceptions/base.exception';
 
+type ErrorResponseBody = {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+    timestamp: string;
+    correlationId?: string;
+  };
+};
+
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   constructor(private logger: AppLoggerService) {}
@@ -18,12 +29,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const request = ctx.getRequest();
 
     let status: HttpStatus;
-    let responseBody: any;
+    let responseBody: ErrorResponseBody;
 
     if (exception instanceof BaseException) {
       // Handle custom exceptions
       status = exception.getStatus();
-      responseBody = exception.getResponse();
+      responseBody = exception.getResponse() as ErrorResponseBody;
     } else if (exception instanceof HttpException) {
       // Handle standard NestJS exceptions
       status = exception.getStatus();
@@ -39,7 +50,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         // Check if it's our enhanced validation error format
         if ((responseData as any).errors) {
           errorMessage = (responseData as any).message || 'Validation failed';
-          errorDetails = (responseData as any);
+          errorDetails = responseData as any;
         } else {
           errorMessage = (responseData as any).message || 'HTTP Exception';
           errorDetails = responseData;
@@ -85,7 +96,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     // Log error details for monitoring
-    if (status >= 500) {
+    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.logError({
         error: exception as Error,
         message: `HTTP ${status} Error`,
@@ -96,7 +107,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
           correlationId: this.logger.getCorrelationId(),
         },
       });
-    } else if (status >= 400 && status < 500) {
+    } else if (
+      status >= HttpStatus.BAD_REQUEST &&
+      status < HttpStatus.INTERNAL_SERVER_ERROR
+    ) {
       // Log client errors for monitoring
       this.logger.warn(
         `HTTP ${status} Error: ${responseBody.error?.message}`,

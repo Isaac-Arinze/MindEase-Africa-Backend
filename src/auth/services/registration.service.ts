@@ -16,22 +16,22 @@ export interface RegistrationData {
   email: string;
   username: string;
   password: string;
-    role: UserRole;
-    profile: {
-      fullname: string;
-      phone?: string;
-      dateOfBirth?: Date;
-      gender?: string;
-      city?: string;
-      state?: string;
-      country?: string;
-      roleSpecificData?:
-        | TherapistData
-        | CaregiverData
-        | NgoData
-        | ParentGuardianData
-        | null;
-    };
+  role: UserRole;
+  profile: {
+    fullname: string;
+    phone?: string;
+    dateOfBirth?: Date;
+    gender?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    roleSpecificData?:
+      | TherapistData
+      | CaregiverData
+      | NgoData
+      | ParentGuardianData
+      | null;
+  };
 }
 
 @Injectable()
@@ -208,7 +208,10 @@ export class RegistrationService {
   /**
    * Calculates profile completion percentage based on filled fields
    */
-  calculateProfileCompletion(profileData: any, role: UserRole): number {
+  calculateProfileCompletion(
+    profileData: Record<string, unknown>,
+    role: UserRole,
+  ): number {
     const requiredFields = this.getRequiredFieldsByRole(role);
     const filledFields = requiredFields.filter((field) => {
       const value = this.getNestedValue(profileData, field);
@@ -245,10 +248,7 @@ export class RegistrationService {
           'roleSpecificData.primaryConcerns',
         ];
       case UserRole.PARENT_GUARDIAN:
-        return [
-          ...baseFields,
-          'roleSpecificData.relationshipToChild',
-        ];
+        return [...baseFields, 'roleSpecificData.relationshipToChild'];
       case UserRole.NGO:
         return [
           'fullname',
@@ -269,7 +269,16 @@ export class RegistrationService {
   /**
    * Gets nested value from object using dot notation
    */
-  private getNestedValue(obj: any, path: string): any {
-    return path.split('.').reduce((current, prop) => current?.[prop], obj);
+  private getNestedValue(
+    obj: Record<string, unknown> | undefined,
+    path: string,
+  ): unknown {
+    return path.split('.').reduce<unknown>((current, prop) => {
+      if (current && typeof current === 'object') {
+        const record = current as Record<string, unknown>;
+        return record[prop];
+      }
+      return undefined;
+    }, obj);
   }
 }

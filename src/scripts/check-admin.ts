@@ -23,7 +23,7 @@ async function checkAdmin() {
     // Simple query to check if admin user exists
     const admin = await AppDataSource.manager.query(
       `SELECT id, email, username, role, "isVerified", password FROM users WHERE email = $1`,
-      ['admin@mindease.com']
+      ['admin@mindease.com'],
     );
 
     if (!admin || admin.length === 0) {
@@ -44,9 +44,10 @@ async function checkAdmin() {
     });
 
     // Verify the password
-    const passwordMatch = adminUser.password ? await bcrypt.compare('admin@123', adminUser.password) : false;
+    const passwordMatch = adminUser.password
+      ? await bcrypt.compare('admin@123', adminUser.password)
+      : false;
     console.log('Password matches:', passwordMatch);
-
   } catch (error) {
     console.error('Error checking admin user:', error);
   } finally {

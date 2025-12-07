@@ -54,7 +54,9 @@ export class ValidationPipe implements PipeTransform<any> {
         const nestedErrors = this.formatErrors(error.children);
 
         // Prefix nested errors with parent field name
-        for (const [nestedField, nestedMessages] of Object.entries(nestedErrors)) {
+        for (const [nestedField, nestedMessages] of Object.entries(
+          nestedErrors,
+        )) {
           const fullFieldName = `${fieldName}.${nestedField}`;
           formattedErrors[fullFieldName] = nestedMessages;
         }

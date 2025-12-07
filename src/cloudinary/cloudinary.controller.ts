@@ -1,4 +1,11 @@
-import { Controller, Post, UploadedFile, UseInterceptors, BadRequestException, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  UploadedFile,
+  UseInterceptors,
+  BadRequestException,
+  UseGuards,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CloudinaryService } from './cloudinary.service';
 import { ApiBearerAuth, ApiConsumes, ApiBody, ApiTags } from '@nestjs/swagger';
@@ -40,7 +47,7 @@ export class CloudinaryController {
           publicId: result.public_id,
         },
       };
-    } catch (error) {
+    } catch {
       throw new BadRequestException('Failed to upload file');
     }
   }

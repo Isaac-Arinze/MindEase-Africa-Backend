@@ -36,7 +36,10 @@ function parseDatabaseConfig(): {
         database: url.pathname.replace('/', '').split('?')[0], // Remove query params
       };
     } catch (error) {
-      console.warn('Failed to parse DATABASE_URL, falling back to individual env vars:', error);
+      console.warn(
+        'Failed to parse DATABASE_URL, falling back to individual env vars:',
+        error,
+      );
     }
   }
 
@@ -52,15 +55,15 @@ function parseDatabaseConfig(): {
 
 async function runMigrations() {
   const dbConfig = parseDatabaseConfig();
-  
+
   // Determine if SSL should be enabled
-  const shouldUseSSL = 
-    process.env.DB_SSL !== 'false' && 
-    (process.env.DB_HOST?.includes('gcp') || 
-     process.env.DB_HOST?.includes('cloudsql') ||
-     process.env.DB_HOST?.includes('neon.tech') ||
-     process.env.DATABASE_URL?.includes('sslmode=require') ||
-     process.env.DATABASE_URL?.includes('ssl=true'));
+  const shouldUseSSL =
+    process.env.DB_SSL !== 'false' &&
+    (process.env.DB_HOST?.includes('gcp') ||
+      process.env.DB_HOST?.includes('cloudsql') ||
+      process.env.DB_HOST?.includes('neon.tech') ||
+      process.env.DATABASE_URL?.includes('sslmode=require') ||
+      process.env.DATABASE_URL?.includes('ssl=true'));
 
   const dataSource = new DataSource({
     type: 'postgres',
@@ -73,15 +76,17 @@ async function runMigrations() {
     entities: [User, Profile, Mood, Journal, KycDocument],
     migrations: ['src/database/migrations/*{.ts,.js}'],
     synchronize: false,
-    ssl: shouldUseSSL ? {
-      rejectUnauthorized: false
-    } : false,
+    ssl: shouldUseSSL
+      ? {
+          rejectUnauthorized: false,
+        }
+      : false,
     extra: {
       max: 20,
       connectionTimeoutMillis: 10000,
       idleTimeoutMillis: 30000,
-      options: '-c search_path=public'
-    }
+      options: '-c search_path=public',
+    },
   });
 
   try {

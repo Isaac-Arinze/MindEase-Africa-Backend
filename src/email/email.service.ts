@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
+import type { Address } from 'nodemailer/lib/mailer';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 import { User } from '../users/entities/user.entity';
 
@@ -14,10 +15,13 @@ export class EmailService {
     const emailPassword = this.configService.get('EMAIL_PASSWORD');
     const emailHost = this.configService.get('EMAIL_HOST');
     const emailPort = this.configService.get('EMAIL_PORT', '587');
-    const emailSecure = this.configService.get('EMAIL_SECURE', 'false') === 'true';
+    const emailSecure =
+      this.configService.get('EMAIL_SECURE', 'false') === 'true';
 
     if (!emailUser || !emailPassword) {
-      console.warn('⚠️ Email credentials not configured. Email service will not work.');
+      console.warn(
+        '⚠️ Email credentials not configured. Email service will not work.',
+      );
       return;
     }
 
@@ -54,12 +58,14 @@ export class EmailService {
 
     try {
       this.transporter = nodemailer.createTransport(smtpConfig);
-      
+
       // Verify connection configuration
       this.transporter.verify((error) => {
         if (error) {
           console.error('❌ SMTP connection failed:', error.message);
-          console.warn('⚠️ Email sending will use fallback mode. Please check your SMTP configuration.');
+          console.warn(
+            '⚠️ Email sending will use fallback mode. Please check your SMTP configuration.',
+          );
         } else {
           console.log('✅ SMTP server is ready to take our messages');
         }
@@ -69,8 +75,11 @@ export class EmailService {
     }
   }
 
-  private getKycStatusEmailTemplate(status: KycStatus, userName: string, rejectionReason?: string) {
-    const baseUrl = this.configService.get('FRONTEND_URL');
+  private getKycStatusEmailTemplate(
+    status: KycStatus,
+    userName: string,
+    rejectionReason?: string,
+  ) {
     const templates = {
       [KycStatus.VERIFIED]: {
         subject: 'Your KYC has been approved!',
@@ -114,9 +123,10 @@ export class EmailService {
       },
     };
 
-    return templates[status] || {
-      subject: 'KYC Status Update',
-      html: `
+    return (
+      templates[status] || {
+        subject: 'KYC Status Update',
+        html: `
         <div>
           <h2>Hello ${userName},</h2>
           <p>The status of your KYC verification has been updated to: ${status}.</p>
@@ -125,24 +135,45 @@ export class EmailService {
           <p>Best regards,<br/>The MindEase Team</p>
         </div>
       `,
-    };
+      }
+    );
   }
 
-  async sendEmail(mailOptions: nodemailer.SendMailOptions): Promise<any> {
+  async sendEmail(
+    mailOptions: nodemailer.SendMailOptions,
+  ): Promise<nodemailer.SentMessageInfo> {
     if (!this.transporter) {
-      console.warn('⚠️ Email service not initialized - check your SMTP configuration');
-      return { messageId: 'dummy-message-id', accepted: [mailOptions.to] };
+      console.warn(
+        '⚠️ Email service not initialized - check your SMTP configuration',
+      );
+      return {
+        messageId: 'dummy-message-id',
+        accepted: [String(mailOptions.to ?? '')],
+        rejected: [],
+        envelopeTime: 0,
+        messageTime: 0,
+        response: '250 Dummy: email service not initialized',
+      } as nodemailer.SentMessageInfo;
     }
 
     const startTime = Date.now();
-    const emailTo = Array.isArray(mailOptions.to) 
-      ? mailOptions.to.join(', ') 
-      : mailOptions.to;
+    const to = mailOptions.to;
+
+    const normalizeAddress = (value: string | Address): string => {
+      if (typeof value === 'string') {
+        return value;
+      }
+      return value.address;
+    };
+
+    const emailTo = Array.isArray(to)
+      ? to.map((item) => normalizeAddress(item)).join(', ')
+      : normalizeAddress(to);
 
     try {
       console.log(`📧 Sending email to: ${emailTo}`);
       console.log(`📧 Subject: ${mailOptions.subject}`);
-      
+
       const result = await this.transporter.sendMail({
         from: this.configService.get('EMAIL_FROM', 'noreply@mindease.africa'),
         ...mailOptions,
@@ -151,39 +182,52 @@ export class EmailService {
       const duration = Date.now() - startTime;
       console.log(`✅ Email sent to ${emailTo} in ${duration}ms`);
       console.log(`   Message ID: ${result.messageId}`);
-      
+
       return result;
     } catch (error) {
       const duration = Date.now() - startTime;
-      console.error(`❌ Failed to send email to ${emailTo} after ${duration}ms`);
+      console.error(
+        `❌ Failed to send email to ${emailTo} after ${duration}ms`,
+      );
       console.error(`   Error:`, error.message);
-      
+
       // Fallback to a simple console output if email sending fails
-      console.warn(`⚠️ [FALLBACK] Email content that would be sent to ${emailTo}:`);
+      console.warn(
+        `⚠️ [FALLBACK] Email content that would be sent to ${emailTo}:`,
+      );
       console.warn(`   Subject: ${mailOptions.subject}`);
-      
+
       // Return a dummy response to prevent the application from crashing
-      return { 
+      return {
         messageId: `fallback-${Date.now()}`,
         accepted: [emailTo],
         rejected: [],
         envelopeTime: duration,
         messageTime: duration,
         response: '250 Fallback: Email logged but not sent',
-      };
+      } as nodemailer.SentMessageInfo;
     }
   }
 
-  async sendKycStatusUpdate(email: string, userName: string, status: KycStatus, rejectionReason?: string) {
+  async sendKycStatusUpdate(
+    email: string,
+    userName: string,
+    status: KycStatus,
+    rejectionReason?: string,
+  ) {
     try {
-      const template = this.getKycStatusEmailTemplate(status, userName, rejectionReason);
-      
+      const template = this.getKycStatusEmailTemplate(
+        status,
+        userName,
+        rejectionReason,
+      );
+
       await this.sendEmail({
         to: email,
         subject: template.subject,
         html: template.html,
       });
-      
+
       return true;
     } catch (error) {
       console.error('Failed to send email:', error);
@@ -191,22 +235,31 @@ export class EmailService {
     }
   }
 
-  async sendUserConfirmation(user: User, password?: string, isAdminCreated: boolean = false): Promise<boolean> {
+  async sendUserConfirmation(
+    user: User,
+    password?: string,
+    isAdminCreated: boolean = false,
+  ): Promise<boolean> {
     try {
       const appName = this.configService.get('APP_NAME', 'MindEase Africa');
-      const frontendUrl = this.configService.get('FRONTEND_URL', 'https://mindease.africa');
+      const frontendUrl = this.configService.get(
+        'FRONTEND_URL',
+        'https://mindease.africa',
+      );
       const loginUrl = `${frontendUrl}/login`;
       const resetPasswordUrl = `${frontendUrl}/reset-password`;
-      
-      const subject = isAdminCreated 
-        ? `Your ${appName} Account Has Been Created` 
+
+      const subject = isAdminCreated
+        ? `Your ${appName} Account Has Been Created`
         : `Welcome to ${appName} - Verify Your Email`;
-      
+
       const html = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #4f46e5;">Welcome to ${appName}${user.profile?.firstName ? ', ' + user.profile.firstName : ''}!</h2>
           
-          ${isAdminCreated ? `
+          ${
+            isAdminCreated
+              ? `
             <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
               <p>An administrator has created an account for you with the following details:</p>
               <p><strong>Email:</strong> ${user.email}</p>
@@ -223,7 +276,8 @@ export class EmailService {
                 Reset Password
               </a>
             </div>
-          ` : `
+          `
+              : `
             <p>Thank you for registering with ${appName}. Please verify your email address to activate your account.</p>
             <div style="margin: 25px 0;">
               <a href="${frontendUrl}/verify-email?token=${user.verificationToken}" 
@@ -238,7 +292,8 @@ export class EmailService {
               </p>
             </div>
             <p style="color: #6b7280; font-size: 14px;">If you did not create an account, please ignore this email.</p>
-          `}
+          `
+          }
           
           <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px;">
             <p>Best regards,<br>The ${appName} Team</p>

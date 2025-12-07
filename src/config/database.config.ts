@@ -29,7 +29,10 @@ function parseDatabaseConfig(): {
         database: url.pathname.replace('/', '').split('?')[0], // Remove query params
       };
     } catch (error) {
-      console.warn('Failed to parse DATABASE_URL, falling back to individual env vars:', error);
+      console.warn(
+        'Failed to parse DATABASE_URL, falling back to individual env vars:',
+        error,
+      );
     }
   }
 
@@ -45,36 +48,38 @@ function parseDatabaseConfig(): {
 
 export default registerAs('database', (): TypeOrmModuleOptions => {
   const dbConfig = parseDatabaseConfig();
-  
+
   // Determine if SSL should be enabled
   // Check both environment variable and actual host value
   const hostToCheck = dbConfig.host || process.env.DB_HOST || '';
   const isUnixSocket = hostToCheck.startsWith('/cloudsql/');
-  const isGCPCloudSQL = 
+  const isGCPCloudSQL =
     hostToCheck === '34.44.145.197' || // Known GCP Cloud SQL IP
-    hostToCheck.includes('gcp') || 
+    hostToCheck.includes('gcp') ||
     hostToCheck.includes('cloudsql') ||
     hostToCheck.includes('googleapis.com') ||
     process.env.GCP_CLOUD_SQL === 'true';
-  
-  const isCloudProvider = 
+
+  const isCloudProvider =
     hostToCheck.includes('neon.tech') ||
     hostToCheck.includes('amazonaws.com') ||
     hostToCheck.includes('azure.com');
-  
-  // When using the Cloud SQL Unix socket (/cloudsql/INSTANCE), SSL is handled by the connector
-  const shouldUseSSL = 
-    !isUnixSocket &&
-    process.env.DB_SSL !== 'false' && 
-    (isGCPCloudSQL ||
-     isCloudProvider ||
-     process.env.DATABASE_URL?.includes('sslmode=require') ||
-     process.env.DATABASE_URL?.includes('ssl=true') ||
-     process.env.DB_SSL === 'true');
 
-  const sslConfig = shouldUseSSL ? {
-    rejectUnauthorized: false, // For development only, use proper certs in production
-  } : false;
+  // When using the Cloud SQL Unix socket (/cloudsql/INSTANCE), SSL is handled by the connector
+  const shouldUseSSL =
+    !isUnixSocket &&
+    process.env.DB_SSL !== 'false' &&
+    (isGCPCloudSQL ||
+      isCloudProvider ||
+      process.env.DATABASE_URL?.includes('sslmode=require') ||
+      process.env.DATABASE_URL?.includes('ssl=true') ||
+      process.env.DB_SSL === 'true');
+
+  const sslConfig = shouldUseSSL
+    ? {
+        rejectUnauthorized: false, // For development only, use proper certs in production
+      }
+    : false;
 
   // Log connection info for debugging
   if (process.env.NODE_ENV === 'development') {
@@ -97,10 +102,13 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
     schema: process.env.DB_SCHEMA || 'public',
     entities: [join(__dirname, '../**/*.entity{.ts,.js}')],
     migrations: [join(__dirname, '../database/migrations/*{.ts,.js}')],
-    synchronize: process.env.NODE_ENV !== 'production' && process.env.DB_SYNCHRONIZE !== 'false',
-    logging: process.env.NODE_ENV === 'development' 
-      ? ['query', 'error', 'schema']
-      : ['error'],
+    synchronize:
+      process.env.NODE_ENV !== 'production' &&
+      process.env.DB_SYNCHRONIZE !== 'false',
+    logging:
+      process.env.NODE_ENV === 'development'
+        ? ['query', 'error', 'schema']
+        : ['error'],
     // Enable SSL only when needed (not for Cloud SQL Unix socket)
     ssl: sslConfig,
     extra: {

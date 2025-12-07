@@ -1,5 +1,4 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe as NestValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { ValidationPipe } from './common/pipes/validation.pipe';
@@ -22,7 +21,9 @@ async function bootstrap() {
 
     // CORS
     app.enableCors({
-      origin: ['http://localhost:5173', process.env.FRONTEND_URL].filter(Boolean),
+      origin: ['http://localhost:5173', process.env.FRONTEND_URL].filter(
+        Boolean,
+      ),
       credentials: true,
     });
 
@@ -55,7 +56,6 @@ async function bootstrap() {
     // Log environment info for debugging
     console.log(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`🌐 Listening on port: ${port}`);
-
   } catch (error) {
     console.error('❌ Failed to start application:', error);
     // Don't exit - let Cloud Run restart the container

@@ -47,7 +47,7 @@ import * as bcrypt from 'bcryptjs';
 export class AuthController {
   constructor(
     private authService: AuthService,
-    private usersService: UsersService
+    private usersService: UsersService,
   ) {}
 
   @Post('register')
@@ -86,7 +86,9 @@ export class AuthController {
   }
 
   @Post('register/caregiver')
-  @ApiOperation({ summary: 'Register as a Caregiver / Special Needs Professional' })
+  @ApiOperation({
+    summary: 'Register as a Caregiver / Special Needs Professional',
+  })
   async registerCaregiver(@Body() registerDto: RegisterCaregiverDto) {
     const result = await this.authService.registerCaregiver(registerDto);
     return {
@@ -98,9 +100,7 @@ export class AuthController {
 
   @Post('register/parent-guardian')
   @ApiOperation({ summary: 'Register as a Parent / Guardian' })
-  async registerParentGuardian(
-    @Body() registerDto: RegisterParentGuardianDto,
-  ) {
+  async registerParentGuardian(@Body() registerDto: RegisterParentGuardianDto) {
     const result = await this.authService.registerParentGuardian(registerDto);
     return {
       success: true,
@@ -154,9 +154,10 @@ export class AuthController {
   @ApiOperation({ summary: 'Test authentication (debug endpoint)' })
   async testAuth(@Body() credentials: { email: string; password: string }) {
     // Direct test with known hash
-    const knownHash = '$2a$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW'; // 'admin@123'
+    const knownHash =
+      '$2a$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW'; // 'admin@123'
     const isMatch = await bcrypt.compare(credentials.password, knownHash);
-    
+
     // Test with user from DB
     const user = await this.usersService.findByEmail(credentials.email);
     let dbMatch = false;
@@ -167,21 +168,21 @@ export class AuthController {
     return {
       input: {
         email: credentials.email,
-        passwordLength: credentials.password.length
+        passwordLength: credentials.password.length,
       },
       knownHash: {
         match: isMatch,
-        hash: knownHash
+        hash: knownHash,
       },
       database: {
         userExists: !!user,
         passwordMatch: dbMatch,
-        storedHash: user ? user.password.substring(0, 30) + '...' : null
+        storedHash: user ? user.password.substring(0, 30) + '...' : null,
       },
       environment: {
         nodeEnv: process.env.NODE_ENV,
-        bcryptVersion: 'bcryptjs'
-      }
+        bcryptVersion: 'bcryptjs',
+      },
     };
   }
 
@@ -297,7 +298,9 @@ export class AuthController {
   @Get('google')
   @UseGuards(AuthGuard('google'))
   @ApiOperation({ summary: 'Google OAuth login' })
-  async googleAuth(@Req() req) {}
+  async googleAuth(@Req() _req: Request) {
+    // Intentionally left blank - handled by Google OAuth guard/strategy
+  }
 
   @Get('google/callback')
   @UseGuards(AuthGuard('google'))

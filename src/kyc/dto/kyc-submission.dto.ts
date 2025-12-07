@@ -1,12 +1,18 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class KycDocumentDto {
   @ApiProperty({
     description: 'Type of the document',
     example: 'PASSPORT',
-    enum: ['PASSPORT', 'ID_CARD', 'DRIVERS_LICENSE', 'UTILITY_BILL', 'OTHER']
+    enum: ['PASSPORT', 'ID_CARD', 'DRIVERS_LICENSE', 'UTILITY_BILL', 'OTHER'],
   })
   @IsString()
   @IsNotEmpty()
@@ -15,7 +21,7 @@ export class KycDocumentDto {
   @ApiProperty({
     description: 'Document number or identifier',
     example: 'A12345678',
-    required: false
+    required: false,
   })
   @IsString()
   @IsOptional()
@@ -24,7 +30,7 @@ export class KycDocumentDto {
   @ApiProperty({
     description: 'Issuing authority of the document',
     example: 'Federal Government',
-    required: false
+    required: false,
   })
   @IsString()
   @IsOptional()
@@ -33,7 +39,7 @@ export class KycDocumentDto {
   @ApiProperty({
     description: 'Date when the document was issued (YYYY-MM-DD)',
     example: '2020-01-01',
-    required: false
+    required: false,
   })
   @IsString()
   @IsOptional()
@@ -42,7 +48,7 @@ export class KycDocumentDto {
   @ApiProperty({
     description: 'Expiration date of the document (YYYY-MM-DD)',
     example: '2030-01-01',
-    required: false
+    required: false,
   })
   @IsString()
   @IsOptional()
@@ -51,7 +57,7 @@ export class KycDocumentDto {
   @ApiProperty({
     description: 'Additional notes about the document',
     example: 'Primary ID document',
-    required: false
+    required: false,
   })
   @IsString()
   @IsOptional()
@@ -85,7 +91,10 @@ export class CaregiverProfileDto {
   @IsNotEmpty()
   experience: string;
 
-  @ApiProperty({ example: ['First Aid Certified', 'CPR Certified'], type: [String] })
+  @ApiProperty({
+    example: ['First Aid Certified', 'CPR Certified'],
+    type: [String],
+  })
   @IsArray()
   @IsOptional()
   qualifications?: string[];
