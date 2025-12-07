@@ -28,7 +28,6 @@ import { UpdateUserStatusDto } from './dto/update-user-status.dto';
 import { KycVerificationDto } from './dto/kyc-verification.dto';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 import { User } from '../users/entities/user.entity';
-import { Profile } from '../users/entities/profile.entity';
 import { CreateUserAdminDto } from './dto/create-user-admin.dto';
 
 @ApiTags('Admin')
@@ -69,7 +68,7 @@ export class AdminController {
     @Body() verificationDto: KycVerificationDto,
   ) {
     // Validate status
-    if (!Object.values(KycStatus).includes(verificationDto.status)) {
+    if (!Object.values(KycStatus).includes(verificationDto.status as KycStatus)) {
       throw new BadRequestException('Invalid KYC status');
     }
 

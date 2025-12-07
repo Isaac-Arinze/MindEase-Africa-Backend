@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { EmailService } from '../email/email.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -301,7 +301,7 @@ export class AdminService {
     }
 
     if (user.role === UserRole.ADMIN) {
-      throw new Error('Cannot delete admin users');
+      throw new BadRequestException('Cannot delete admin users');
     }
 
     await this.userRepository.remove(user);
