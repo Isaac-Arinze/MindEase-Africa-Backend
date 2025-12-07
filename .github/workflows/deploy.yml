@@ -28,10 +28,10 @@ jobs:
         with:
           project_id: ${{ secrets.GCP_PROJECT_ID }}
 
-      - name: Build and push container to Artifact Registry
+      - name: Build and push container image (gcr.io)
         run: |
           set +e
-          gcloud builds submit --tag us-central1-docker.pkg.dev/mindease-479516/mindease-api/mindease-app:latest
+          gcloud builds submit --tag gcr.io/mindease-479516/mindease-app:latest
           EXIT_CODE=$?
           set -e
 
@@ -52,7 +52,7 @@ jobs:
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy mindease-app \
-            --image us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/mindease-api/mindease-app \
+            --image gcr.io/mindease-479516/mindease-app:latest \
             --region us-central1 \
             --platform managed \
             --allow-unauthenticated
