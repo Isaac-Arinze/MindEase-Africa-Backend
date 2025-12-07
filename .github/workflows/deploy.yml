@@ -30,8 +30,25 @@ jobs:
 
       - name: Build and push container to Artifact Registry
         run: |
+          set +e
           gcloud builds submit --tag \
             us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/mindease-api/mindease-app
+          EXIT_CODE=$?
+          set -e
+
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "gcloud exited with $EXIT_CODE (likely log streaming issue). Checking latest build status..."
+            LAST_BUILD=$(gcloud builds list --sort-by=~createTime --limit=1 --format='value(ID)')
+            STATUS=$(gcloud builds describe "$LAST_BUILD" --format='value(status)')
+            echo "Cloud Build status: $STATUS"
+
+            if [ "$STATUS" != "SUCCESS" ]; then
+              echo "Cloud Build failed."
+              exit 1
+            fi
+
+            echo "Cloud Build succeeded; ignoring local gcloud error."
+          fi
 
       - name: Deploy to Cloud Run
         run: |
