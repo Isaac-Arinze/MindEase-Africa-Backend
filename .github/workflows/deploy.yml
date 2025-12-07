@@ -31,8 +31,7 @@ jobs:
       - name: Build and push container to Artifact Registry
         run: |
           set +e
-          gcloud builds submit --tag \
-            us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/mindease-api/mindease-app
+          gcloud builds submit --tag us-central1-docker.pkg.dev/mindease-479516/mindease-api/mindease-app:latest
           EXIT_CODE=$?
           set -e
 
