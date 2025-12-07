@@ -55,4 +55,5 @@ jobs:
             --image gcr.io/mindease-479516/mindease-app:latest \
             --region us-central1 \
             --platform managed \
-            --allow-unauthenticated
+            --allow-unauthenticated \
+            --port 3000
