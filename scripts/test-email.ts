@@ -119,7 +119,7 @@ async function testEmailService() {
   console.log(`\n📬 Check your inbox at: ${testEmail}`);
   console.log('\n💡 Tips:');
   console.log('   - Check spam/junk folder if emails not in inbox');
-  console.log('   - Verify Brevo dashboard for delivery status');
+  console.log('   - Verify Gmail SMTP logs for delivery status');
   console.log('   - Check application logs for detailed information\n');
 
   process.exit(0);

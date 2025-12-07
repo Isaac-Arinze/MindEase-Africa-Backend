@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Simple health check script for Render deployment
+ * Simple health check script for GCP Cloud Run deployment
  * Usage: node scripts/health-check.js [url]
  */
 

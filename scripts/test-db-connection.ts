@@ -67,8 +67,6 @@ async function testDatabaseConnection() {
     process.env.GCP_CLOUD_SQL === 'true';
   
   const isCloudProvider = 
-    hostToCheck.includes('supabase') ||
-    hostToCheck.includes('render.com') ||
     hostToCheck.includes('neon.tech') ||
     hostToCheck.includes('amazonaws.com') ||
     hostToCheck.includes('azure.com') ||

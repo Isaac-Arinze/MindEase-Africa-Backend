@@ -42,10 +42,10 @@ function parseDatabaseConfig(): {
 
   // Fall back to individual environment variables
   return {
-    host: process.env.DB_HOST || '34.44.145.197',
+    host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT || '5432', 10),
     username: process.env.DB_USERNAME || 'postgres',
-    password: process.env.DB_PASSWORD || 'Mindease@20',
+    password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || process.env.DB_DATABASE || 'mindease_db',
   };
 }
@@ -58,8 +58,6 @@ async function runMigrations() {
     process.env.DB_SSL !== 'false' && 
     (process.env.DB_HOST?.includes('gcp') || 
      process.env.DB_HOST?.includes('cloudsql') ||
-     process.env.DB_HOST?.includes('supabase') ||
-     process.env.DB_HOST?.includes('render.com') ||
      process.env.DB_HOST?.includes('neon.tech') ||
      process.env.DATABASE_URL?.includes('sslmode=require') ||
      process.env.DATABASE_URL?.includes('ssl=true'));

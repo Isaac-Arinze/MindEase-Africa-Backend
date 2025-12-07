@@ -48,11 +48,20 @@ jobs:
         DB_USERNAME: postgres
         DB_PASSWORD: newpassword
         DB_DATABASE: mindease_test
+        DB_SCHEMA: public
+        DB_SSL: false
         NODE_ENV: test
         JWT_SECRET: test-jwt-secret
         JWT_EXPIRATION: 1h
         REFRESH_TOKEN_SECRET: test-refresh-secret
         REFRESH_TOKEN_EXPIRATION: 7d
+        SMTP_HOST: smtp.gmail.com
+        SMTP_PORT: 587
+        SMTP_USER: test@example.com
+        SMTP_PASSWORD: test-password
+        CLOUDINARY_CLOUD_NAME: test
+        CLOUDINARY_API_KEY: test
+        CLOUDINARY_API_SECRET: test
       run: npm run test
 
     - name: Build application
@@ -65,7 +74,10 @@ jobs:
         DB_USERNAME: postgres
         DB_PASSWORD: newpassword
         DB_DATABASE: mindease_test
-      run: npm run migration:run
+        DB_SCHEMA: public
+        DB_SSL: false
+        NODE_ENV: test
+      run: npm run typeorm:run
 
     - name: Generate deployment summary
       if: github.ref == 'refs/heads/master' && github.event_name == 'push'
