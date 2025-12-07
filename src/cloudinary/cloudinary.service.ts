@@ -51,10 +51,19 @@ export class CloudinaryService {
       const upload = cloudinary.v2.uploader.upload_stream(
         uploadOptions,
         (error, result) => {
-          if (error)
-            return reject(
-              error instanceof Error ? error : new Error(String(error)),
-            );
+          if (error) {
+            const message =
+              error instanceof Error
+                ? error.message
+                : typeof error === 'object' &&
+                    error !== null &&
+                    'message' in error &&
+                    typeof (error as { message: unknown }).message === 'string'
+                  ? (error as { message: string }).message
+                  : 'Cloudinary upload failed';
+
+            return reject(new Error(message));
+          }
           resolve(result as CloudinaryResponse);
         },
       );
@@ -68,11 +77,20 @@ export class CloudinaryService {
 
   async deleteFile(publicId: string): Promise<cloudinary.UploadApiResponse> {
     return new Promise<cloudinary.UploadApiResponse>((resolve, reject) => {
-      cloudinary.v2.uploader.destroy(publicId, (error, result) => {
-        if (error)
-          return reject(
-            error instanceof Error ? error : new Error(String(error)),
-          );
+      void cloudinary.v2.uploader.destroy(publicId, (error, result) => {
+        if (error) {
+          const message =
+            error instanceof Error
+              ? error.message
+              : typeof error === 'object' &&
+                  error !== null &&
+                  'message' in error &&
+                  typeof (error as { message: unknown }).message === 'string'
+                ? (error as { message: string }).message
+                : 'Cloudinary delete failed';
+
+          return reject(new Error(message));
+        }
         resolve(result as cloudinary.UploadApiResponse);
       });
     });

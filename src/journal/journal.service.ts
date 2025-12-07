@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, Like } from 'typeorm';
+import { Repository, Between, Like, FindOperator } from 'typeorm';
 import { Journal, JournalVisibility } from './entities/journal.entity';
 import { CreateJournalDto } from './dto/create-journal.dto';
 import { User } from '../users/entities/user.entity';
@@ -28,7 +28,12 @@ export class JournalService {
     userId: string,
     visibility?: JournalVisibility,
   ): Promise<Journal[]> {
-    const whereConditions: any = { user: { id: userId } };
+    const whereConditions: {
+      user: { id: string };
+      visibility?: JournalVisibility;
+    } = {
+      user: { id: userId },
+    };
 
     if (visibility) {
       whereConditions.visibility = visibility;
@@ -73,7 +78,11 @@ export class JournalService {
     searchTerm: string,
     visibility?: JournalVisibility,
   ): Promise<Journal[]> {
-    const whereConditions: any = {
+    const whereConditions: {
+      user: { id: string };
+      title: FindOperator<string>;
+      visibility?: JournalVisibility;
+    } = {
       user: { id: userId },
       title: Like(`%${searchTerm}%`),
     };
@@ -97,7 +106,15 @@ export class JournalService {
       .getMany();
   }
 
-  async getJournalStats(userId: string, days: number = 30): Promise<any> {
+  async getJournalStats(
+    userId: string,
+    days: number = 30,
+  ): Promise<{
+    totalEntries: number;
+    visibilityCounts: Record<JournalVisibility, number>;
+    topTags: Array<{ tag: string; count: number }>;
+    period: string;
+  }> {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
@@ -111,24 +128,27 @@ export class JournalService {
     const totalEntries = journals.length;
 
     // Count by visibility
-    const visibilityCounts = journals.reduce((acc, journal) => {
-      acc[journal.visibility] = (acc[journal.visibility] || 0) + 1;
-      return acc;
-    }, {});
+    const visibilityCounts = journals.reduce<Record<JournalVisibility, number>>(
+      (acc, journal) => {
+        acc[journal.visibility] = (acc[journal.visibility] || 0) + 1;
+        return acc;
+      },
+      {} as Record<JournalVisibility, number>,
+    );
 
     // Get all unique tags
     const allTags = journals
       .filter((j) => j.tags && j.tags.length > 0)
       .flatMap((j) => j.tags);
 
-    const tagCounts = allTags.reduce((acc, tag) => {
+    const tagCounts = allTags.reduce<Record<string, number>>((acc, tag) => {
       acc[tag] = (acc[tag] || 0) + 1;
       return acc;
     }, {});
 
     // Top tags
     const topTags = Object.entries(tagCounts)
-      .sort(([, a], [, b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => b - a)
       .slice(0, 10)
       .map(([tag, count]) => ({ tag, count }));
 

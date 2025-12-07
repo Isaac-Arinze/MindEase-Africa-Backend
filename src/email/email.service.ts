@@ -25,7 +25,7 @@ export class EmailService {
       return;
     }
 
-    const smtpConfig: any = {
+    const smtpConfig = {
       auth: {
         user: emailUser,
         pass: emailPassword,
@@ -43,6 +43,12 @@ export class EmailService {
       // Debug mode
       // logger: true,
       // debug: true,
+    } as nodemailer.TransportOptions & {
+      host?: string;
+      port?: number;
+      secure?: boolean;
+      requireTLS?: boolean;
+      service?: string;
     };
 
     // If EMAIL_SERVICE is set to 'smtp', use the SMTP configuration
@@ -142,21 +148,6 @@ export class EmailService {
   async sendEmail(
     mailOptions: nodemailer.SendMailOptions,
   ): Promise<nodemailer.SentMessageInfo> {
-    if (!this.transporter) {
-      console.warn(
-        '⚠️ Email service not initialized - check your SMTP configuration',
-      );
-      return {
-        messageId: 'dummy-message-id',
-        accepted: [String(mailOptions.to ?? '')],
-        rejected: [],
-        envelopeTime: 0,
-        messageTime: 0,
-        response: '250 Dummy: email service not initialized',
-      } as nodemailer.SentMessageInfo;
-    }
-
-    const startTime = Date.now();
     const to = mailOptions.to;
 
     const normalizeAddress = (value: string | Address): string => {
@@ -166,9 +157,29 @@ export class EmailService {
       return value.address;
     };
 
-    const emailTo = Array.isArray(to)
-      ? to.map((item) => normalizeAddress(item)).join(', ')
-      : normalizeAddress(to);
+    const acceptedRecipients: string[] = to
+      ? Array.isArray(to)
+        ? to.map((item) => normalizeAddress(item))
+        : [normalizeAddress(to)]
+      : [];
+
+    if (!this.transporter) {
+      console.warn(
+        '⚠️ Email service not initialized - check your SMTP configuration',
+      );
+      return {
+        messageId: 'dummy-message-id',
+        accepted: acceptedRecipients,
+        rejected: [],
+        envelopeTime: 0,
+        messageTime: 0,
+        response: '250 Dummy: email service not initialized',
+      } as nodemailer.SentMessageInfo;
+    }
+
+    const startTime = Date.now();
+
+    const emailTo = acceptedRecipients.join(', ');
 
     try {
       console.log(`📧 Sending email to: ${emailTo}`);

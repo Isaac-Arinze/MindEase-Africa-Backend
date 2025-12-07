@@ -358,7 +358,7 @@ export class KycDocumentDto {
     required: false,
   })
   @IsOptional()
-  file?: any;
+  file?: unknown;
 
   @ApiProperty({
     description:

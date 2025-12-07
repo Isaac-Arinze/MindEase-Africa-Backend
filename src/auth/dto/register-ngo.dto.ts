@@ -91,6 +91,15 @@ class NgoDataDto {
   organizationType: string;
 
   @ApiProperty({
+    type: AddressDto,
+    description: 'Organization address details',
+  })
+  @ValidateNested()
+  @Type(() => AddressDto)
+  @IsNotEmpty()
+  address: AddressDto;
+
+  @ApiProperty({
     type: ContactPersonDto,
     description: 'Primary contact person details',
   })

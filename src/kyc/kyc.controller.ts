@@ -22,7 +22,7 @@ import {
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Request } from 'express';
 import { KycService } from './kyc.service';
-import { KycDocumentDto } from './dto/kyc-submission.dto';
+import { KycDocumentDto } from './dto/submit-kyc.dto';
 import { VerifyKycDto } from './dto/verify-kyc.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -157,13 +157,16 @@ export class KycController {
       }
 
       // Map files to documents
-      const documentsWithFiles = documents.map(
-        (doc: any, index: number) => {
+      const documentsWithFiles: KycDocumentDto[] = documents.map(
+        (rawDoc, index) => {
           if (!files[index]) {
             throw new BadRequestException(
               `Missing file for document at index ${index}`,
             );
           }
+
+          const doc = rawDoc as unknown as KycDocumentDto;
+
           return {
             ...doc,
             file: files[index],

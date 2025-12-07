@@ -15,7 +15,7 @@ import { Logger } from '@nestjs/common';
 export class RequestLoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger('RequestLogger');
 
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const request = context
       .switchToHttp()
       .getRequest<Request & { user?: User }>();
@@ -69,7 +69,9 @@ export class RequestLoggingInterceptor implements NestInterceptor {
     return defaultStatus;
   }
 
-  private getRequestBodyToLog(request: Request): any {
+  private getRequestBodyToLog(
+    request: Request,
+  ): Record<string, unknown> | null {
     // Only log request body for POST, PUT, PATCH methods and for small payloads
     const shouldLogBody =
       ['POST', 'PUT', 'PATCH'].includes(request.method) &&

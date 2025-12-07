@@ -11,7 +11,7 @@ export interface LogContext {
   url?: string;
   userAgent?: string;
   ip?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ErrorLogData {
@@ -49,10 +49,10 @@ export class AppLoggerService extends Logger {
     };
 
     this.log(
-      {
+      JSON.stringify({
         message: 'Incoming request',
         context,
-      } as any,
+      }),
       'RequestLogger',
     );
   }
@@ -83,7 +83,11 @@ export class AppLoggerService extends Logger {
     super.error(logData, error.stack, 'ErrorLogger');
   }
 
-  logDatabaseError(operation: string, error: any, context?: LogContext): void {
+  logDatabaseError(
+    operation: string,
+    error: unknown,
+    context?: LogContext,
+  ): void {
     this.logError({
       error: new Error(`Database operation failed: ${operation}`),
       message: `Database operation failed: ${operation}`,
@@ -96,12 +100,19 @@ export class AppLoggerService extends Logger {
 
   logExternalServiceError(
     service: string,
-    error: any,
+    error: unknown,
     context?: LogContext,
   ): void {
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : typeof error === 'string'
+          ? error
+          : 'Unknown error';
+
     this.logError({
       error: new Error(`External service error: ${service}`),
-      message: `External service error: ${service} - ${error.message || 'Unknown error'}`,
+      message: `External service error: ${service} - ${errorMessage}`,
       context: {
         service,
         ...context,
@@ -111,7 +122,7 @@ export class AppLoggerService extends Logger {
 
   logBusinessLogicError(
     message: string,
-    details?: any,
+    details?: unknown,
     context?: LogContext,
   ): void {
     this.logError({
@@ -123,7 +134,11 @@ export class AppLoggerService extends Logger {
     });
   }
 
-  logSecurityEvent(event: string, details?: any, context?: LogContext): void {
+  logSecurityEvent(
+    event: string,
+    details?: unknown,
+    context?: LogContext,
+  ): void {
     const logData = {
       event,
       details,
@@ -157,10 +172,10 @@ export class AppLoggerService extends Logger {
     };
 
     this.log(
-      {
+      JSON.stringify({
         message: `Performance: ${operation} took ${duration}ms`,
         performance: logData,
-      } as any,
+      }),
       'PerformanceLogger',
     );
   }

@@ -13,7 +13,7 @@ export interface EmailOptions {
   subject: string;
   html: string;
   text?: string;
-  attachments?: any[];
+  attachments?: nodemailer.SendMailOptions['attachments'];
 }
 
 export interface EmailResult {

@@ -54,7 +54,15 @@ export class MoodService {
     });
   }
 
-  async getMoodStats(userId: string, days: number = 30): Promise<any> {
+  async getMoodStats(
+    userId: string,
+    days: number = 30,
+  ): Promise<{
+    totalEntries: number;
+    averageMood: number;
+    moodCounts: Record<number, number>;
+    period: string;
+  }> {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
@@ -84,7 +92,11 @@ export class MoodService {
     };
   }
 
-  async getWeeklyTrends(userId: string): Promise<any> {
+  async getWeeklyTrends(
+    userId: string,
+  ): Promise<
+    Array<{ date: string; averageMood: number; totalEntries: number }>
+  > {
     const endDate = new Date();
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - 7);

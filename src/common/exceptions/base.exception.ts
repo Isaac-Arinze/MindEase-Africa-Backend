@@ -120,7 +120,7 @@ export class BusinessLogicException extends BaseException {
   constructor(
     message: string,
     errorCode: string = 'BUSINESS_LOGIC_ERROR',
-    details?: any,
+    details?: unknown,
     correlationId?: string,
   ) {
     super(
@@ -137,7 +137,7 @@ export class ExternalServiceException extends BaseException {
   constructor(
     message: string,
     service: string,
-    details?: any,
+    details?: unknown,
     correlationId?: string,
   ) {
     super(

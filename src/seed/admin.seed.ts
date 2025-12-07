@@ -1,10 +1,9 @@
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import { User } from '../users/entities/user.entity';
+import { User, UserRole } from '../users/entities/user.entity';
 import { Profile } from '../users/entities/profile.entity';
 import { KycDocument } from '../kyc/entities/kyc-document.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
-import { Role } from '../auth/enums/role.enum';
 
 async function seedAdmin() {
   try {
@@ -55,11 +54,11 @@ async function seedAdmin() {
       email: 'admin@mindease.com',
       username: 'admin',
       password: hashedPassword,
-      role: Role.ADMIN,
+      role: UserRole.ADMIN,
       isEmailVerified: true,
       kycStatus: KycStatus.VERIFIED,
       profile,
-    } as any); // Using type assertion to handle strict type checking
+    } as Partial<User>);
 
     await userRepository.save(admin);
     console.log('Admin user created successfully');

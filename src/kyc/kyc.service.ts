@@ -14,6 +14,43 @@ import { VerifyKycDto } from './dto/verify-kyc.dto';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { EmailService } from '../email/email.service';
 
+type TherapistProfileData = {
+  licenseNumber: string;
+  licenseType: string;
+  licenseIssuingAuthority: string;
+  yearsOfExperience: number;
+  specializations: string[];
+  qualifications: unknown[];
+  professionalBio: string;
+  clinicName?: string;
+  clinicAddress?: string;
+  consultationFee?: number;
+  languagesSpoken?: string[];
+  certifications?: string[];
+};
+
+type CaregiverProfileData = {
+  supportGroupInterest?: boolean;
+  preferredCommunicationMethod?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  emergencyContactRelation?: string;
+  additionalNotes?: string;
+};
+
+type NgoProfileData = {
+  organizationContact: unknown;
+  focusAreas: string[];
+  description: string;
+  website?: string;
+  yearEstablished?: number;
+  numberOfStaff?: number;
+  numberOfVolunteers?: number;
+  servicesOffered?: string[];
+  targetDemographics?: string[];
+  socialMediaLinks?: unknown;
+};
+
 @Injectable()
 export class KycService {
   constructor(
@@ -121,7 +158,7 @@ export class KycService {
       let publicId = doc.publicId;
 
       // Upload new file if provided
-      if (doc.file && fileMap.has(doc.file)) {
+      if (typeof doc.file === 'string' && fileMap.has(doc.file)) {
         const file = fileMap.get(doc.file);
         const uploadResult = await this.uploadDocument(
           file,
@@ -331,7 +368,10 @@ export class KycService {
   /**
    * Update therapist profile with KYC data
    */
-  private async updateTherapistProfile(user: User, therapistProfile: any) {
+  private async updateTherapistProfile(
+    user: User,
+    therapistProfile: TherapistProfileData,
+  ) {
     // Check if license number is unique
     const existingLicense = await this.userRepository
       .createQueryBuilder('user')
@@ -374,8 +414,12 @@ export class KycService {
   /**
    * Update caregiver profile with KYC data
    */
-  private async updateCaregiverProfile(user: User, caregiverProfile: any) {
-    const existingData = (user.profile.roleSpecificData as any) || {};
+  private async updateCaregiverProfile(
+    user: User,
+    caregiverProfile: CaregiverProfileData,
+  ) {
+    const existingData =
+      (user.profile.roleSpecificData as CaregiverProfileData) || {};
 
     const caregiverData = {
       ...existingData,
@@ -406,8 +450,9 @@ export class KycService {
   /**
    * Update NGO profile with KYC data
    */
-  private async updateNgoProfile(user: User, ngoProfile: any) {
-    const existingData = (user.profile.roleSpecificData as any) || {};
+  private async updateNgoProfile(user: User, ngoProfile: NgoProfileData) {
+    const existingData =
+      (user.profile.roleSpecificData as NgoProfileData) || {};
 
     const ngoData = {
       ...existingData,

@@ -16,11 +16,20 @@ export function IsMinAge(
       constraints: [minAge],
       options: validationOptions,
       validator: {
-        validate(value: any, args: ValidationArguments) {
+        validate(value: unknown, args: ValidationArguments) {
           const [minAgeConstraint] = args.constraints;
           if (!value) return false;
 
-          const birthDate = new Date(value);
+          const stringValue =
+            typeof value === 'string' || typeof value === 'number'
+              ? String(value)
+              : value instanceof Date
+                ? value.toISOString()
+                : '';
+
+          if (!stringValue) return false;
+
+          const birthDate = new Date(stringValue);
           const today = new Date();
 
           // Check if date is valid

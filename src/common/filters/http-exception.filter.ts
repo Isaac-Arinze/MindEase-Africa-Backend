@@ -42,18 +42,28 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
       // Extract error details from BadRequestException (validation errors)
       let errorMessage: string;
-      let errorDetails: any = undefined;
+      let errorDetails: unknown;
 
       if (typeof responseData === 'string') {
         errorMessage = responseData;
       } else if (typeof responseData === 'object' && responseData !== null) {
+        const data = responseData as {
+          message?: string | string[];
+          errors?: unknown;
+          [key: string]: unknown;
+        };
+
         // Check if it's our enhanced validation error format
-        if ((responseData as any).errors) {
-          errorMessage = (responseData as any).message || 'Validation failed';
-          errorDetails = responseData as any;
+        if (data.errors) {
+          errorMessage =
+            typeof data.message === 'string'
+              ? data.message
+              : 'Validation failed';
+          errorDetails = data;
         } else {
-          errorMessage = (responseData as any).message || 'HTTP Exception';
-          errorDetails = responseData;
+          errorMessage =
+            typeof data.message === 'string' ? data.message : 'HTTP Exception';
+          errorDetails = data;
         }
       } else {
         errorMessage = 'HTTP Exception';

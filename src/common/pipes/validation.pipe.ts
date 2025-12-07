@@ -9,7 +9,7 @@ import { validate, ValidationError } from 'class-validator';
 import { plainToClass } from 'class-transformer';
 
 @Injectable()
-export class ValidationPipe implements PipeTransform<any> {
+export class ValidationPipe implements PipeTransform<unknown> {
   private enableTransform: boolean = true;
 
   constructor(options?: {
@@ -21,12 +21,16 @@ export class ValidationPipe implements PipeTransform<any> {
       this.enableTransform = options.transform ?? true;
     }
   }
-  async transform(value: any, { metatype }: ArgumentMetadata): Promise<any> {
+
+  async transform(
+    value: unknown,
+    { metatype }: ArgumentMetadata,
+  ): Promise<unknown> {
     if (!metatype || !this.toValidate(metatype)) {
       return value;
     }
 
-    const object = plainToClass(metatype, value);
+    const object = plainToClass(metatype, value as object);
     const errors = await validate(object);
 
     if (errors.length > 0) {
@@ -71,8 +75,8 @@ export class ValidationPipe implements PipeTransform<any> {
     return formattedErrors;
   }
 
-  private toValidate(metatype: Type<any>): boolean {
-    const types: Type<any>[] = [String, Boolean, Number, Array, Object];
+  private toValidate(metatype: Type<unknown>): boolean {
+    const types: Type<unknown>[] = [String, Boolean, Number, Array, Object];
     return !types.includes(metatype);
   }
 }
