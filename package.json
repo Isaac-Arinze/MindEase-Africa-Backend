@@ -22,6 +22,7 @@
     "test:db": "npx ts-node scripts/test-db-connection.ts",
     "typeorm": "typeorm-ts-node-esm",
     "typeorm:generate": "typeorm-ts-node-esm migration:generate",
+    "typeorm:run": "npm run migration:run",
     "migration:run": "npx ts-node src/migration-runner.ts",
     "typeorm:revert": "typeorm-ts-node-esm migration:revert",
     "seed:admin": "npx ts-node src/database/seeds/create-admin.ts"
