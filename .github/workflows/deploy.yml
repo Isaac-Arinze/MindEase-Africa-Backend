@@ -28,10 +28,10 @@ jobs:
         with:
           project_id: ${{ secrets.GCP_PROJECT_ID }}
 
-      - name: Build and push container image (gcr.io)
+      - name: Build & deploy via Cloud Build (cloudbuild.yaml)
         run: |
           set +e
-          gcloud builds submit --tag gcr.io/mindease-479516/mindease-app:latest
+          gcloud builds submit --config cloudbuild.yaml
           EXIT_CODE=$?
           set -e
 
@@ -48,12 +48,3 @@ jobs:
 
             echo "Cloud Build succeeded; ignoring local gcloud error."
           fi
-
-      - name: Deploy to Cloud Run
-        run: |
-          gcloud run deploy mindease-app \
-            --image gcr.io/mindease-479516/mindease-app:latest \
-            --region us-central1 \
-            --platform managed \
-            --allow-unauthenticated \
-            --port 3000
