@@ -4,27 +4,34 @@ import { RegisterIndividualDto } from '../dto/register-individual.dto';
 import { RegisterTherapistDto } from '../dto/register-therapist.dto';
 import { RegisterCaregiverDto } from '../dto/register-caregiver.dto';
 import { RegisterNgoDto } from '../dto/register-ngo.dto';
+import { RegisterParentGuardianDto } from '../dto/register-parent-guardian.dto';
 import {
   TherapistData,
   CaregiverData,
   NgoData,
+  ParentGuardianData,
 } from '../../users/interfaces/role-specific-data.interface';
 
 export interface RegistrationData {
   email: string;
   username: string;
   password: string;
-  role: UserRole;
-  profile: {
-    fullname: string;
-    phone?: string;
-    dateOfBirth?: Date;
-    gender?: string;
-    city?: string;
-    state?: string;
-    country?: string;
-    roleSpecificData?: TherapistData | CaregiverData | NgoData | null;
-  };
+    role: UserRole;
+    profile: {
+      fullname: string;
+      phone?: string;
+      dateOfBirth?: Date;
+      gender?: string;
+      city?: string;
+      state?: string;
+      country?: string;
+      roleSpecificData?:
+        | TherapistData
+        | CaregiverData
+        | NgoData
+        | ParentGuardianData
+        | null;
+    };
 }
 
 @Injectable()
@@ -129,6 +136,45 @@ export class RegistrationService {
     };
   }
 
+  processParentGuardianRegistration(
+    dto: RegisterParentGuardianDto,
+  ): RegistrationData {
+    this.validateTermsAcceptance(dto.termsAccepted);
+    this.validatePasswordMatch(dto.password, dto.confirmPassword);
+
+    const parentGuardianData: ParentGuardianData = {
+      type: 'parent_guardian',
+      relationshipToChild: dto.relationshipToChild,
+      child: dto.child
+        ? {
+            name: dto.child.name,
+            ageRange: dto.child.ageRange,
+            primaryConcerns: dto.child.primaryConcerns,
+          }
+        : undefined,
+      goals: dto.goals,
+      prefersTherapy: dto.prefersTherapy,
+      prefersEducationalResources: dto.prefersEducationalResources,
+      prefersCommunitySupport: dto.prefersCommunitySupport,
+    };
+
+    return {
+      email: dto.email.toLowerCase(),
+      username: dto.username.toLowerCase(),
+      password: dto.password,
+      role: UserRole.PARENT_GUARDIAN,
+      profile: {
+        fullname: dto.fullname,
+        phone: dto.phone,
+        dateOfBirth: new Date(dto.dateOfBirth),
+        city: dto.location.city,
+        state: dto.location.state,
+        country: dto.location.country,
+        roleSpecificData: parentGuardianData,
+      },
+    };
+  }
+
   /**
    * Processes NGO organization registration
    */
@@ -197,6 +243,11 @@ export class RegistrationService {
           'roleSpecificData.numberOfChildren',
           'roleSpecificData.childrenAgeRanges',
           'roleSpecificData.primaryConcerns',
+        ];
+      case UserRole.PARENT_GUARDIAN:
+        return [
+          ...baseFields,
+          'roleSpecificData.relationshipToChild',
         ];
       case UserRole.NGO:
         return [

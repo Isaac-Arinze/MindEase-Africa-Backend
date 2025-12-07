@@ -49,6 +49,7 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
   // Determine if SSL should be enabled
   // Check both environment variable and actual host value
   const hostToCheck = dbConfig.host || process.env.DB_HOST || '';
+  const isUnixSocket = hostToCheck.startsWith('/cloudsql/');
   const isGCPCloudSQL = 
     hostToCheck === '34.44.145.197' || // Known GCP Cloud SQL IP
     hostToCheck.includes('gcp') || 
@@ -63,7 +64,9 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
     hostToCheck.includes('amazonaws.com') ||
     hostToCheck.includes('azure.com');
   
+  // When using the Cloud SQL Unix socket (/cloudsql/INSTANCE), SSL is handled by the connector
   const shouldUseSSL = 
+    !isUnixSocket &&
     process.env.DB_SSL !== 'false' && 
     (isGCPCloudSQL ||
      isCloudProvider ||
@@ -71,7 +74,6 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
      process.env.DATABASE_URL?.includes('ssl=true') ||
      process.env.DB_SSL === 'true');
 
-  // GCP Cloud SQL requires SSL for external connections
   const sslConfig = shouldUseSSL ? {
     rejectUnauthorized: false, // For development only, use proper certs in production
   } : false;
@@ -82,6 +84,7 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
     console.log(`   Host: ${dbConfig.host}`);
     console.log(`   Port: ${dbConfig.port}`);
     console.log(`   Database: ${dbConfig.database}`);
+    console.log(`   Unix Socket: ${isUnixSocket ? 'Yes' : 'No'}`);
     console.log(`   SSL: ${shouldUseSSL ? 'Enabled' : 'Disabled'}`);
     console.log(`   GCP Cloud SQL: ${isGCPCloudSQL ? 'Yes' : 'No'}`);
   }
@@ -100,7 +103,7 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
     logging: process.env.NODE_ENV === 'development' 
       ? ['query', 'error', 'schema']
       : ['error'],
-    // Enable SSL for GCP and cloud providers
+    // Enable SSL only when needed (not for Cloud SQL Unix socket)
     ssl: sslConfig,
     extra: {
       // Connection pool settings

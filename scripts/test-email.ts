@@ -1,9 +1,3 @@
-/**
- * Email Testing Script
- * Run this script to test email sending functionality
- * 
- * Usage: npx ts-node scripts/test-email.ts
- */
 
 import { ConfigService } from '@nestjs/config';
 import { EmailService } from '../src/common/services/email.service';
@@ -11,16 +5,17 @@ import { UserRole } from '../src/users/entities/user.entity';
 
 // Mock ConfigService for testing
 class MockConfigService {
-  private config = {
-    SMTP_HOST: 'smtp-relay.brevo.com',
+  private config: Record<string, any> = {
+    SMTP_HOST: 'smtp.gmail.com',
     SMTP_PORT: 587,
     SMTP_SECURE: false,
-    SMTP_USER: '99ef2e001@smtp-brevo.com',
-    SMTP_PASSWORD: 'xsmtpsib-d92877fe9a87ba66df9cb0f2fb8245a177e3db38e5dfb58f32c84b6812da117f-L4p2FJschFUF2Vw1',
-    MAIL_FROM: 'noreply@mindease.africa',
-    MAIL_FROM_NAME: 'MindEase Africa',
+    SMTP_USER: 'skytecomputer@gmail.com',
+    SMTP_PASSWORD: 'asuz xxud jpic paza',
+    MAIL_FROM: 'skytecomputer@gmail.com',
+    MAIL_FROM_NAME: 'mindEaseAfrica',
     FRONTEND_URL: 'http://localhost:3001',
     ENABLE_EMAIL_LOGGING: true,
+    EMAIL_ALLOW_FALLBACK: true,
   };
 
   get<T>(key: string): T {
@@ -30,7 +25,7 @@ class MockConfigService {
 
 async function testEmailService() {
   console.log('🧪 Testing MindEase Email Service\n');
-  console.log('=' .repeat(50));
+  console.log("=".repeat(50));
 
   const configService = new MockConfigService() as any;
   const emailService = new EmailService(configService);

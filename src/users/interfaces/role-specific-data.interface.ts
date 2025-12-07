@@ -1,5 +1,21 @@
 // Role-specific data interfaces for polymorphic profile data
 
+export interface ChildInfo {
+  name?: string;
+  ageRange?: '0_4' | '5_12' | '13_17';
+  primaryConcerns?: string[];
+}
+
+export interface ParentGuardianData {
+  type: 'parent_guardian';
+  relationshipToChild: 'parent' | 'guardian' | 'foster_parent' | 'other';
+  child?: ChildInfo;
+  goals?: string[];
+  prefersTherapy?: boolean;
+  prefersEducationalResources?: boolean;
+  prefersCommunitySupport?: boolean;
+}
+
 export interface TherapistData {
   licenseNumber: string;
   licenseType: string;
@@ -75,4 +91,9 @@ export interface NgoData {
   };
 }
 
-export type RoleSpecificData = TherapistData | CaregiverData | NgoData | null;
+export type RoleSpecificData =
+  | TherapistData
+  | CaregiverData
+  | NgoData
+  | ParentGuardianData
+  | null;

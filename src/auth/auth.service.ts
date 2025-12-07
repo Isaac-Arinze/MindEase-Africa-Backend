@@ -24,6 +24,7 @@ import { RegisterIndividualDto } from './dto/register-individual.dto';
 import { RegisterTherapistDto } from './dto/register-therapist.dto';
 import { RegisterCaregiverDto } from './dto/register-caregiver.dto';
 import { RegisterNgoDto } from './dto/register-ngo.dto';
+import { RegisterParentGuardianDto } from './dto/register-parent-guardian.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
@@ -162,6 +163,15 @@ export class AuthService {
   async registerCaregiver(dto: RegisterCaregiverDto) {
     const registrationData =
       this.registrationService.processCaregiverRegistration(dto);
+    return this.processRegistration(registrationData);
+  }
+
+  /**
+   * Register Parent/Guardian user
+   */
+  async registerParentGuardian(dto: RegisterParentGuardianDto) {
+    const registrationData =
+      this.registrationService.processParentGuardianRegistration(dto);
     return this.processRegistration(registrationData);
   }
 

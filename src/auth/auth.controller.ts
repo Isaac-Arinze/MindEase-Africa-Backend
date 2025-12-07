@@ -23,6 +23,7 @@ import { RegisterIndividualDto } from './dto/register-individual.dto';
 import { RegisterTherapistDto } from './dto/register-therapist.dto';
 import { RegisterCaregiverDto } from './dto/register-caregiver.dto';
 import { RegisterNgoDto } from './dto/register-ngo.dto';
+import { RegisterParentGuardianDto } from './dto/register-parent-guardian.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -85,12 +86,25 @@ export class AuthController {
   }
 
   @Post('register/caregiver')
-  @ApiOperation({ summary: 'Register as a Parent/Caregiver' })
+  @ApiOperation({ summary: 'Register as a Caregiver / Special Needs Professional' })
   async registerCaregiver(@Body() registerDto: RegisterCaregiverDto) {
     const result = await this.authService.registerCaregiver(registerDto);
     return {
       success: true,
       message: 'Caregiver account created successfully',
+      data: result,
+    };
+  }
+
+  @Post('register/parent-guardian')
+  @ApiOperation({ summary: 'Register as a Parent / Guardian' })
+  async registerParentGuardian(
+    @Body() registerDto: RegisterParentGuardianDto,
+  ) {
+    const result = await this.authService.registerParentGuardian(registerDto);
+    return {
+      success: true,
+      message: 'Parent/Guardian account created successfully',
       data: result,
     };
   }
