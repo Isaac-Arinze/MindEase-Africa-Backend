@@ -1,1 +1,61 @@
+name: Deploy to GCP (Cloud Run)
 
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'Dockerfile'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    name: Build & deploy to Cloud Run
+    runs-on: ubuntu-latest
+
+    env:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ secrets.GCP_REGION }}          # e.g. us-central1
+      CLOUD_RUN_SERVICE: ${{ secrets.GCP_CLOUD_RUN_SERVICE }}  # e.g. mindease-api
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up gcloud auth (Workload Identity or SA key)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Configure gcloud
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Configure Docker auth for Artifact Registry / GCR
+        run: |
+          gcloud auth configure-docker --quiet
+
+      - name: Build and push image
+        env:
+          IMAGE_NAME: ${{ env.GCP_REGION }}-docker.pkg.dev/${{ env.GCP_PROJECT_ID }}/mindease-api/mindease-api
+        run: |
+          IMAGE_TAG=${GITHUB_SHA::7}
+          FULL_IMAGE="$IMAGE_NAME:$IMAGE_TAG"
+          echo "FULL_IMAGE=$FULL_IMAGE" >> $GITHUB_ENV
+
+          docker build -t "$FULL_IMAGE" .
+          docker push "$FULL_IMAGE"
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "$CLOUD_RUN_SERVICE" \
+            --image "$FULL_IMAGE" \
+            --platform managed \
+            --region "$GCP_REGION" \
+            --allow-unauthenticated \
+            --port 3000
