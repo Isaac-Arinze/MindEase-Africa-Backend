@@ -4,6 +4,17 @@ export class AddUsernameToUsers1729700000001 implements MigrationInterface {
   name = 'AddUsernameToUsers1729700000001';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    // If the users table doesn't exist yet (fresh database), skip this migration.
+    // Later migrations like RecreateAllTables1729800000000 will create the table
+    // with the correct schema including the username column.
+    const hasUsersTable = await queryRunner.hasTable('users');
+    if (!hasUsersTable) {
+      console.log(
+        'ℹ️ Skipping AddUsernameToUsers1729700000001: "users" table does not exist yet.',
+      );
+      return;
+    }
+
     // Check if username column exists
     const table = await queryRunner.getTable('users');
     const hasUsername = table?.columns.find((col) => col.name === 'username');
