@@ -66,23 +66,6 @@ describe('UsersController', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('create', () => {
-    it('should create a user', async () => {
-      const createUserDto = {
-        email: 'test@example.com',
-        password: 'password123',
-        role: UserRole.USER,
-      };
-
-      mockUsersService.create.mockResolvedValue(mockUser);
-
-      const result = await controller.create(createUserDto);
-
-      expect(mockUsersService.create).toHaveBeenCalledWith(createUserDto);
-      expect(result).toEqual(mockUser);
-    });
-  });
-
   describe('findAll', () => {
     it('should return all users', async () => {
       const users = [mockUser];

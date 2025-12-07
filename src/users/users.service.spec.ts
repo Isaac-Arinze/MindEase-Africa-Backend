@@ -4,7 +4,10 @@ import { Repository } from 'typeorm';
 import { UsersService } from './users.service';
 import { User, UserRole } from './entities/user.entity';
 import { Profile } from './entities/profile.entity';
+import { KycStatus } from '../auth/enums/kyc-status.enum';
 import * as bcrypt from 'bcryptjs';
+
+jest.mock('bcryptjs');
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -73,49 +76,93 @@ describe('UsersService', () => {
     expect(service).toBeDefined();
   });
 
-  describe('create', () => {
-    it('should create a user with profile successfully', async () => {
+  describe('createWithVerification', () => {
+    it('should create a user with verification and profile in a transaction', async () => {
       const userData = {
-        email: 'test@example.com',
-        password: 'password123',
-        role: UserRole.USER,
+        email: 'new@example.com',
+        username: 'newuser',
+        password: 'plain-password',
+        role: UserRole.THERAPIST,
+        verificationToken: 'verification-token',
         profile: {
-          fullname: 'John Doe',
-          phone: '+1234567890',
+          firstName: 'John',
+          lastName: 'Doe',
         },
       };
 
-      const savedUser = { ...mockUser, ...userData };
-      const savedProfile = {
-        id: 'profile-id',
-        ...userData.profile,
-        user: savedUser,
-      };
+      const createdUser: User = {
+        id: 'new-user-id',
+        email: userData.email,
+        username: userData.username,
+        password: userData.password,
+        role: userData.role,
+        verificationToken: userData.verificationToken,
+        isVerified: false,
+        isActive: true,
+        kycStatus: KycStatus.PENDING,
+        profile: undefined as any,
+      } as unknown as User;
+
+      const createdProfile: Profile = {
+        id: 'new-profile-id',
+        firstName: userData.profile.firstName,
+        lastName: userData.profile.lastName,
+        user: createdUser,
+      } as unknown as Profile;
+
+      const finalUser: User = {
+        ...createdUser,
+        profile: createdProfile,
+      } as User;
 
       mockUserRepository.manager.transaction.mockImplementation(
-        async (callback) => {
-          return callback(mockUserRepository.manager);
+        async (callback: (manager: typeof mockUserRepository.manager) => Promise<User>) =>
+          callback(mockUserRepository.manager),
+      );
+
+      mockUserRepository.manager.create.mockImplementation(
+        (entity: unknown, data: any) => {
+          if (entity === User) {
+            return { ...createdUser, ...(data || {}) } as User;
+          }
+          if (entity === Profile) {
+            return { ...createdProfile, ...(data || {}) } as Profile;
+          }
+          return data;
         },
       );
 
-      mockUserRepository.manager.create.mockReturnValue(savedUser);
-      mockUserRepository.manager.save
-        .mockResolvedValueOnce(savedUser)
-        .mockResolvedValueOnce(savedProfile);
-      mockUserRepository.manager.findOne.mockResolvedValue(savedUser);
+      mockUserRepository.manager.save.mockImplementation(
+        async (_entity: unknown, obj: unknown) => obj,
+      );
 
-      const result = await service.create(userData);
+      mockUserRepository.manager.findOne.mockResolvedValue(finalUser);
+
+      const result = await service.createWithVerification(
+        userData as any,
+      );
 
       expect(mockUserRepository.manager.transaction).toHaveBeenCalled();
       expect(mockUserRepository.manager.create).toHaveBeenCalledWith(
         User,
         expect.objectContaining({
           email: userData.email,
+          username: userData.username,
           password: userData.password,
           role: userData.role,
+          verificationToken: userData.verificationToken,
+          kycStatus: KycStatus.PENDING,
         }),
       );
-      expect(result).toEqual(savedUser);
+      expect(mockUserRepository.manager.create).toHaveBeenCalledWith(
+        Profile,
+        expect.objectContaining({
+          firstName: userData.profile.firstName,
+          lastName: userData.profile.lastName,
+          user: expect.objectContaining({ id: 'new-user-id' }),
+        }),
+      );
+      expect(result).toEqual(finalUser);
     });
   });
 
@@ -158,7 +205,7 @@ describe('UsersService', () => {
   describe('updateRefreshToken', () => {
     it('should update refresh token', async () => {
       const mockHash = 'hashed-refresh-token';
-      (bcrypt.hash as jest.Mock).mockResolvedValue(mockHash);
+      (bcrypt.hash as unknown as jest.Mock).mockResolvedValue(mockHash);
 
       await service.updateRefreshToken('user-id', 'refresh-token');
 
