@@ -37,22 +37,16 @@ export class EmailService {
       this.configService.get<string>('MAIL_FROM_NAME') || 'MindEase Africa';
 
     this.transporter = nodemailer.createTransport({
-      host:
-        this.configService.get<string>('SMTP_HOST') || 'smtp.gmail.com',
-      port: this.configService.get<number>('SMTP_PORT') || 587,
-      secure: this.configService.get<boolean>('SMTP_SECURE') || false,
+      service: 'gmail',
       auth: {
         user: this.configService.get<string>('SMTP_USER'),
         pass: this.configService.get<string>('SMTP_PASSWORD'),
       },
-      pool: true, // Use pooled connections
+      pool: true,
       maxConnections: 5,
       maxMessages: 100,
-      rateDelta: 1000, // 1 second
-      rateLimit: 5, // 5 emails per second
-      connectionTimeout: 30000, // 30 seconds connection timeout
-      greetingTimeout: 15000, // 15 seconds greeting timeout
-      socketTimeout: 45000, // 45 seconds socket timeout
+      connectionTimeout: 30000,
+      socketTimeout: 45000,
     });
 
     // Verify SMTP connection on startup
