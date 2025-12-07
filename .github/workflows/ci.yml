@@ -84,16 +84,16 @@ jobs:
       run: |
         echo "## ✅ CI Pipeline Passed!" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "### 🚀 Render Auto-Deploy Status" >> $GITHUB_STEP_SUMMARY
+        echo "### 🚀 GCP Auto-Deploy Status" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "All tests passed! Render will automatically deploy this commit." >> $GITHUB_STEP_SUMMARY
+        echo "All tests passed! Your GCP deployment pipeline can now safely deploy this commit." >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "**Deployment Platform**: Render (via render.yaml)" >> $GITHUB_STEP_SUMMARY
+        echo "**Deployment Platform**: GCP" >> $GITHUB_STEP_SUMMARY
         echo "**Branch**: master" >> $GITHUB_STEP_SUMMARY
         echo "**Commit**: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "Monitor deployment progress at: [Render Dashboard](https://dashboard.render.com)" >> $GITHUB_STEP_SUMMARY
+        echo "Monitor deployment progress from your Google Cloud console or deployment workflow." >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "---" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "**Note**: This workflow only runs CI checks. Render handles deployment automatically based on render.yaml configuration." >> $GITHUB_STEP_SUMMARY
+        echo "**Note**: This workflow only runs CI checks (lint, tests, build). Deployment is handled separately by your GCP deployment configuration." >> $GITHUB_STEP_SUMMARY
