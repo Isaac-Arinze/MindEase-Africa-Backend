@@ -74,10 +74,12 @@ export class AdminService {
 
         // Create profile if name/phone provided
         if (createUserDto.firstName || createUserDto.lastName) {
+          const fullname = [createUserDto.firstName, createUserDto.lastName]
+            .filter(Boolean)
+            .join(' ');
           const profile = this.profileRepository.create({
             user: savedUser,
-            firstName: createUserDto.firstName,
-            lastName: createUserDto.lastName,
+            fullname: fullname || null,
             phoneNumber: createUserDto.phoneNumber,
             isProfileComplete: false,
           });
@@ -181,8 +183,7 @@ export class AdminService {
       kycSubmittedAt: user.kycSubmittedAt,
       profile: user.profile
         ? {
-            firstName: user.profile.firstName,
-            lastName: user.profile.lastName,
+            fullname: user.profile.fullname,
           }
         : null,
       documents: user.kycDocuments?.map((doc) => ({
@@ -215,8 +216,7 @@ export class AdminService {
       kycRejectionReason: user.kycRejectionReason,
       profile: user.profile
         ? {
-            firstName: user.profile.firstName,
-            lastName: user.profile.lastName,
+            fullname: user.profile.fullname,
             phoneNumber: user.profile.phoneNumber,
           }
         : null,
@@ -263,7 +263,7 @@ export class AdminService {
     if (user.email) {
       await this.emailService.sendKycStatusUpdate(
         user.email,
-        user.profile?.firstName || 'User',
+        user.profile?.fullname || 'User',
         user.kycStatus,
         kycVerificationDto.rejectionReason,
       );

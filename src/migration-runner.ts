@@ -56,14 +56,16 @@ function parseDatabaseConfig(): {
 async function runMigrations() {
   const dbConfig = parseDatabaseConfig();
 
-  // Determine if SSL should be enabled
+  // Determine if SSL should be enabled for AWS RDS
+  const hostToCheck = process.env.DB_HOST || '';
+  const isAWSRDS = hostToCheck.includes('amazonaws.com') || hostToCheck.includes('rds.amazonaws.com');
+  const isLocal = hostToCheck === 'localhost' || hostToCheck === '127.0.0.1';
+  
   const shouldUseSSL =
-    process.env.DB_SSL !== 'false' &&
-    (process.env.DB_HOST?.includes('gcp') ||
-      process.env.DB_HOST?.includes('cloudsql') ||
-      process.env.DB_HOST?.includes('neon.tech') ||
-      process.env.DATABASE_URL?.includes('sslmode=require') ||
-      process.env.DATABASE_URL?.includes('ssl=true'));
+    !isLocal || 
+    process.env.DB_SSL === 'true' ||
+    process.env.DATABASE_URL?.includes('sslmode=require') ||
+    process.env.DATABASE_URL?.includes('ssl=true');
 
   const dataSource = new DataSource({
     type: 'postgres',

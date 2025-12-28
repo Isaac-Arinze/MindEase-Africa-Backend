@@ -206,7 +206,7 @@ export class KycService {
     if (user.email) {
       await this.emailService.sendKycStatusUpdate(
         user.email,
-        user.profile?.firstName || 'User',
+        user.profile?.fullname || 'User',
         KycStatus.PENDING,
         null,
       );
@@ -286,8 +286,7 @@ export class KycService {
         updatedAt: user.updatedAt,
         profile: user.profile
           ? {
-              firstName: user.profile.firstName,
-              lastName: user.profile.lastName,
+              fullname: user.profile.fullname,
             }
           : undefined,
       }));
@@ -331,7 +330,7 @@ export class KycService {
     if (user.email) {
       await this.emailService.sendKycStatusUpdate(
         user.email,
-        user.profile?.firstName || 'User',
+        user.profile?.fullname || 'User',
         status,
         rejectionReason,
       );

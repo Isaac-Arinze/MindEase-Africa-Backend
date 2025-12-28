@@ -49,7 +49,7 @@ function parseDatabaseConfig(): {
 /**
  * Database Connection Diagnostic Script
  * 
- * This script tests your connection to PostgreSQL database (GCP Cloud SQL, Supabase, etc.)
+ * This script tests your connection to PostgreSQL database (AWS RDS, Supabase, etc.)
  * and verifies that all tables are visible to the application.
  */
 async function testDatabaseConnection() {
@@ -57,25 +57,27 @@ async function testDatabaseConnection() {
   
   const dbConfig = parseDatabaseConfig();
   
-  // Determine if SSL should be enabled
+  // Determine if SSL should be enabled for AWS RDS
   const hostToCheck = dbConfig.host || process.env.DB_HOST || '';
-  const isGCPCloudSQL = 
-    hostToCheck === '34.44.145.197' ||
-    hostToCheck.includes('gcp') || 
-    hostToCheck.includes('cloudsql') ||
-    hostToCheck.includes('googleapis.com') ||
-    process.env.GCP_CLOUD_SQL === 'true';
+  const isAWSRDS = 
+    hostToCheck.includes('amazonaws.com') ||
+    hostToCheck.includes('rds.amazonaws.com');
   
   const isCloudProvider = 
     hostToCheck.includes('neon.tech') ||
-    hostToCheck.includes('amazonaws.com') ||
+    isAWSRDS ||
     hostToCheck.includes('azure.com') ||
     process.env.DATABASE_URL?.includes('sslmode=require') ||
     process.env.DATABASE_URL?.includes('ssl=true');
   
+  const isLocal = hostToCheck === 'localhost' || hostToCheck === '127.0.0.1';
+  
   const shouldUseSSL = 
-    process.env.DB_SSL !== 'false' && 
-    (isGCPCloudSQL || isCloudProvider || process.env.DB_SSL === 'true');
+    !isLocal || 
+    process.env.DB_SSL === 'true' ||
+    isCloudProvider ||
+    process.env.DATABASE_URL?.includes('sslmode=require') ||
+    process.env.DATABASE_URL?.includes('ssl=true');
   
   // Display current configuration
   console.log('📋 Current Configuration:');
@@ -85,7 +87,7 @@ async function testDatabaseConnection() {
   console.log('  Username:', dbConfig.username);
   console.log('  Schema:', process.env.DB_SCHEMA || 'public');
   console.log('  SSL:', shouldUseSSL ? 'Enabled' : 'Disabled');
-  console.log('  Provider:', isGCPCloudSQL ? 'GCP Cloud SQL' : isCloudProvider ? 'Cloud Provider' : 'Local/Other');
+  console.log('  Provider:', isAWSRDS ? 'AWS RDS' : isCloudProvider ? 'Cloud Provider' : 'Local/Other');
   console.log('');
 
   // Create a test connection

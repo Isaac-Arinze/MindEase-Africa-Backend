@@ -1,10 +1,10 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-# Copy package files first for caching
+
 COPY package*.json ./
 
-# Install ALL dependencies (prod + dev)
+
 RUN npm ci
 
 # Copy full project

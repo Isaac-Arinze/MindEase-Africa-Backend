@@ -1,4 +1,4 @@
-name: CI Pipeline for Render Auto-Deploy
+name: CI Pipeline for AWS Deployment
 
 on:
   push:
@@ -84,16 +84,16 @@ jobs:
       run: |
         echo "## ✅ CI Pipeline Passed!" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "### 🚀 GCP Auto-Deploy Status" >> $GITHUB_STEP_SUMMARY
+        echo "### 🚀 AWS Ready for Deployment" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "All tests passed! Your GCP deployment pipeline can now safely deploy this commit." >> $GITHUB_STEP_SUMMARY
+        echo "All tests passed! Your application is ready for AWS deployment." >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "**Deployment Platform**: GCP" >> $GITHUB_STEP_SUMMARY
+        echo "**Database**: AWS RDS (PostgreSQL)" >> $GITHUB_STEP_SUMMARY
         echo "**Branch**: master" >> $GITHUB_STEP_SUMMARY
         echo "**Commit**: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "Monitor deployment progress from your Google Cloud console or deployment workflow." >> $GITHUB_STEP_SUMMARY
+        echo "Deploy using your preferred AWS service (ECS, EC2, Elastic Beanstalk, etc.)." >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "---" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "**Note**: This workflow only runs CI checks (lint, tests, build). Deployment is handled separately by your GCP deployment configuration." >> $GITHUB_STEP_SUMMARY
+        echo "**Note**: This workflow runs CI checks (lint, tests, build). Configure your AWS deployment separately." >> $GITHUB_STEP_SUMMARY
