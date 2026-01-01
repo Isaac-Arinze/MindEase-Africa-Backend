@@ -25,6 +25,10 @@ RUN npm ci --only=production
 # Copy built output
 COPY --from=builder /app/dist ./dist
 
+# Copy migration runner for database migrations
+COPY --from=builder /app/src/migration-runner.ts ./src/migration-runner.ts
+COPY --from=builder /app/src/database ./src/database
+
 EXPOSE 3000
 
 CMD ["node", "dist/main.js"]
