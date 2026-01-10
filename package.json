@@ -25,7 +25,8 @@
     "typeorm:run": "npm run migration:run",
     "migration:run": "npx ts-node src/migration-runner.ts",
     "typeorm:revert": "typeorm-ts-node-esm migration:revert",
-    "seed:admin": "npx ts-node src/database/seeds/create-admin.ts"
+    "seed:admin": "npx ts-node src/database/seeds/create-admin.ts",
+    "seed:specializations": "npx ts-node src/database/seeds/areas-of-specialization.seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

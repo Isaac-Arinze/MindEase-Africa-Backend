@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm';
 import { config } from 'dotenv';
 import { User } from './users/entities/user.entity';
 import { Profile } from './users/entities/profile.entity';
+import { AreaOfSpecialization } from './users/entities/area-of-specialization.entity';
 import { Mood } from './mood/entities/mood.entity';
 import { Journal } from './journal/entities/journal.entity';
 import { KycDocument } from './kyc/entities/kyc-document.entity';
@@ -75,7 +76,7 @@ async function runMigrations() {
     password: dbConfig.password,
     database: dbConfig.database,
     schema: process.env.DB_SCHEMA || 'public',
-    entities: [User, Profile, Mood, Journal, KycDocument],
+    entities: [User, Profile, AreaOfSpecialization, Mood, Journal, KycDocument],
     migrations: ['src/database/migrations/*{.ts,.js}'],
     synchronize: false,
     ssl: shouldUseSSL

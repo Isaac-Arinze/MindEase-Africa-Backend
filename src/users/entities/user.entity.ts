@@ -7,11 +7,14 @@ import {
   OneToOne,
   OneToMany,
   JoinColumn,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import { KycDocument } from '../../kyc/entities/kyc-document.entity';
 import { Exclude } from 'class-transformer';
 import { Profile } from './profile.entity';
 import { KycStatus } from '../../auth/enums/kyc-status.enum';
+import { AreaOfSpecialization } from './area-of-specialization.entity';
 
 export enum UserRole {
   USER = 'user',
@@ -109,6 +112,22 @@ export class User {
     eager: false,
   })
   kycDocuments?: KycDocument[];
+
+  @ManyToMany(() => AreaOfSpecialization, (area) => area.therapists, {
+    cascade: false,
+  })
+  @JoinTable({
+    name: 'therapist_specializations',
+    joinColumn: {
+      name: 'therapist_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'specialization_id',
+      referencedColumnName: 'id',
+    },
+  })
+  areasOfSpecialization?: AreaOfSpecialization[];
 
   @CreateDateColumn()
   createdAt: Date;
