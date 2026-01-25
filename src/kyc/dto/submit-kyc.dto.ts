@@ -230,28 +230,83 @@ class EmergencyContactDto {
 
 class CaregiverProfileDto {
   @ApiProperty({
-    example: true,
-    description: 'Interest in joining support groups',
+    example: 'Professional Caregiver',
+    enum: [
+      'Professional Caregiver',
+      'Mental Health Support Worker',
+      'Community Health Worker',
+      'Disability Support Worker',
+      'Youth Support Worker',
+      'Elderly Care Specialist',
+      'Crisis Intervention Specialist',
+      'Peer Support Specialist',
+      'Other',
+    ],
+    description: 'Type of caregiving services provided',
     required: false,
   })
   @IsOptional()
-  @IsBoolean()
-  supportGroupInterest?: boolean;
+  @IsEnum([
+    'Professional Caregiver',
+    'Mental Health Support Worker',
+    'Community Health Worker',
+    'Disability Support Worker',
+    'Youth Support Worker',
+    'Elderly Care Specialist',
+    'Crisis Intervention Specialist',
+    'Peer Support Specialist',
+    'Other',
+  ])
+  serviceType?: string;
 
   @ApiProperty({
-    example: 'Email',
-    enum: ['Email', 'Phone', 'SMS', 'WhatsApp'],
+    example: 5,
+    description: 'Years of experience in caregiving',
     required: false,
   })
   @IsOptional()
-  @IsEnum(['Email', 'Phone', 'SMS', 'WhatsApp'])
-  preferredCommunicationMethod?: string;
+  @IsNumber()
+  @Min(0)
+  @Max(50)
+  yearsOfExperience?: number;
 
-  @ApiProperty({ type: EmergencyContactDto, required: false })
+  @ApiProperty({
+    example: 'Licensed Caregiver, First Aid Certified',
+    description: 'Professional certifications and licenses',
+    required: false,
+  })
   @IsOptional()
-  @ValidateNested()
-  @Type(() => EmergencyContactDto)
-  emergencyContact?: EmergencyContactDto;
+  @IsString()
+  certifications?: string;
+
+  @ApiProperty({
+    example: ['Mental Health', 'Crisis Intervention', 'Community Outreach'],
+    description: 'Areas of expertise',
+    type: [String],
+    required: false,
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  areasOfExpertise?: string[];
+
+  @ApiProperty({
+    example: 'Available weekdays 9am-5pm',
+    description: 'Service availability',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  availability?: string;
+
+  @ApiProperty({
+    example: 'Home visits, Telehealth, Community centers',
+    description: 'Service delivery methods',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  serviceDeliveryMethods?: string;
 }
 
 class NgoProfileDto {

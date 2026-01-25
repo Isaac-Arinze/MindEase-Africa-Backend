@@ -234,6 +234,7 @@ export class AuthService {
       password: hashedPassword,
       role: registrationData.role,
       verificationToken: null, // Not using token anymore
+      areaOfSpecializationIds: registrationData.areaOfSpecializationIds,
       profile: {
         ...registrationData.profile,
         isProfileComplete: completionPercentage === 100,

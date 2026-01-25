@@ -30,12 +30,12 @@ type TherapistProfileData = {
 };
 
 type CaregiverProfileData = {
-  supportGroupInterest?: boolean;
-  preferredCommunicationMethod?: string;
-  emergencyContactName?: string;
-  emergencyContactPhone?: string;
-  emergencyContactRelation?: string;
-  additionalNotes?: string;
+  serviceType?: string;
+  yearsOfExperience?: number;
+  certifications?: string;
+  areasOfExpertise?: string[];
+  availability?: string;
+  serviceDeliveryMethods?: string;
 };
 
 type NgoProfileData = {
@@ -422,23 +422,12 @@ export class KycService {
 
     const caregiverData = {
       ...existingData,
-      supportGroupInterest:
-        caregiverProfile.supportGroupInterest ??
-        existingData.supportGroupInterest,
-      preferredCommunicationMethod:
-        caregiverProfile.preferredCommunicationMethod ??
-        existingData.preferredCommunicationMethod,
-      emergencyContactName:
-        caregiverProfile.emergencyContactName ??
-        existingData.emergencyContactName,
-      emergencyContactPhone:
-        caregiverProfile.emergencyContactPhone ??
-        existingData.emergencyContactPhone,
-      emergencyContactRelation:
-        caregiverProfile.emergencyContactRelation ??
-        existingData.emergencyContactRelation,
-      additionalNotes:
-        caregiverProfile.additionalNotes ?? existingData.additionalNotes,
+      serviceType: caregiverProfile.serviceType ?? existingData.serviceType,
+      yearsOfExperience: caregiverProfile.yearsOfExperience ?? existingData.yearsOfExperience,
+      certifications: caregiverProfile.certifications ?? existingData.certifications,
+      areasOfExpertise: caregiverProfile.areasOfExpertise ?? existingData.areasOfExpertise,
+      availability: caregiverProfile.availability ?? existingData.availability,
+      serviceDeliveryMethods: caregiverProfile.serviceDeliveryMethods ?? existingData.serviceDeliveryMethods,
     };
 
     await this.profilesRepository.update(user.profile.id, {

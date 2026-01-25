@@ -17,6 +17,7 @@ export interface RegistrationData {
   username: string;
   password: string;
   role: UserRole;
+  areaOfSpecializationIds?: number[];
   profile: {
     fullname: string;
     phone?: string;
@@ -88,12 +89,18 @@ export class RegistrationService {
     this.validateTermsAcceptance(dto.termsAccepted);
     this.validatePasswordMatch(dto.password, dto.confirmPassword);
 
+    // Validate that area of specialization IDs are provided
+    if (!dto.areaOfSpecializationIds || dto.areaOfSpecializationIds.length === 0) {
+      throw new BadRequestException('At least one area of specialization is required for therapists');
+    }
+
     // Therapist-specific data will be collected during KYC verification
     return {
       email: dto.email.toLowerCase(),
       username: dto.username.toLowerCase(),
       password: dto.password,
       role: UserRole.THERAPIST,
+      areaOfSpecializationIds: dto.areaOfSpecializationIds,
       profile: {
         fullname: dto.fullname,
         phone: dto.phone,
@@ -111,11 +118,18 @@ export class RegistrationService {
     this.validateTermsAcceptance(dto.termsAccepted);
     this.validatePasswordMatch(dto.password, dto.confirmPassword);
 
+    // Validate that area of specialization IDs are provided
+    if (!dto.areaOfSpecializationIds || dto.areaOfSpecializationIds.length === 0) {
+      throw new BadRequestException('At least one area of specialization is required for caregivers');
+    }
+
     const caregiverData: CaregiverData = {
-      relationshipToChild: dto.caregiverData.relationshipToChild,
-      numberOfChildren: dto.caregiverData.numberOfChildren,
-      childrenAgeRanges: dto.caregiverData.childrenAgeRanges,
-      primaryConcerns: dto.caregiverData.primaryConcerns,
+      serviceType: dto.caregiverData.serviceType,
+      yearsOfExperience: dto.caregiverData.yearsOfExperience,
+      certifications: dto.caregiverData.certifications,
+      areasOfExpertise: dto.caregiverData.areasOfExpertise,
+      availability: dto.caregiverData.availability,
+      serviceDeliveryMethods: dto.caregiverData.serviceDeliveryMethods,
     };
 
     return {
@@ -123,6 +137,7 @@ export class RegistrationService {
       username: dto.username.toLowerCase(),
       password: dto.password,
       role: UserRole.CAREGIVER,
+      areaOfSpecializationIds: dto.areaOfSpecializationIds,
       profile: {
         fullname: dto.fullname,
         phone: dto.phone,
@@ -242,10 +257,9 @@ export class RegistrationService {
       case UserRole.CAREGIVER:
         return [
           ...baseFields,
-          'roleSpecificData.relationshipToChild',
-          'roleSpecificData.numberOfChildren',
-          'roleSpecificData.childrenAgeRanges',
-          'roleSpecificData.primaryConcerns',
+          'roleSpecificData.serviceType',
+          'roleSpecificData.yearsOfExperience',
+          'roleSpecificData.areasOfExpertise',
         ];
       case UserRole.PARENT_GUARDIAN:
         return [...baseFields, 'roleSpecificData.relationshipToChild'];

@@ -42,17 +42,12 @@ export interface TherapistData {
 }
 
 export interface CaregiverData {
-  relationshipToChild: string;
-  numberOfChildren: number;
-  childrenAgeRanges: string[];
-  primaryConcerns: string[];
-  supportGroupInterest?: boolean;
-  preferredCommunicationMethod?: string;
-  emergencyContact?: {
-    name: string;
-    phone: string;
-    relationship: string;
-  };
+  serviceType: string;
+  yearsOfExperience: number;
+  certifications?: string;
+  areasOfExpertise: string[];
+  availability?: string;
+  serviceDeliveryMethods?: string;
 }
 
 export interface NgoData {

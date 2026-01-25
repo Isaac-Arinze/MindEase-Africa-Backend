@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Not, IsNull } from 'typeorm';
 import { User, UserRole } from './entities/user.entity';
 import { Profile } from './entities/profile.entity';
+import { AreaOfSpecialization } from './entities/area-of-specialization.entity';
 import { KycStatus } from '../auth/enums/kyc-status.enum';
 // import * as bcrypt from 'bcrypt';
 // import * as crypto from 'crypto';
@@ -18,6 +19,7 @@ interface CreateUserWithVerificationData {
   password: string;
   role: UserRole;
   verificationToken: string;
+  areaOfSpecializationIds?: number[];
   profile: Partial<Profile>;
 }
 
@@ -62,6 +64,25 @@ export class UsersService {
         user: savedUser,
       });
       await manager.save(Profile, profile);
+
+      // Create area of specialization relationships for therapists and caregivers
+      if (userData.areaOfSpecializationIds && userData.areaOfSpecializationIds.length > 0) {
+        for (const specializationId of userData.areaOfSpecializationIds) {
+          // Verify the specialization exists
+          const specialization = await manager.findOne(AreaOfSpecialization, {
+            where: { id: specializationId.toString() },
+          });
+          if (!specialization) {
+            throw new Error(`Area of specialization with ID ${specializationId} not found`);
+          }
+
+          // Create the relationship
+          await manager.query(
+            'INSERT INTO therapist_specializations ("userId", "areaOfSpecializationId") VALUES ($1, $2)',
+            [savedUser.id, specializationId]
+          );
+        }
+      }
 
       const result = await manager.findOne(User, {
         where: { id: savedUser.id },

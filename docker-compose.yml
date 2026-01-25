@@ -57,6 +57,16 @@ services:
       REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:-your-refresh-token-secret}
       REFRESH_TOKEN_EXPIRATION: ${REFRESH_TOKEN_EXPIRATION:-7d}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
+      CLOUDINARY_CLOUD_NAME: dwgo1ir3x
+      CLOUDINARY_API_KEY: "438174387761667"
+      CLOUDINARY_API_SECRET: w5_zfycgx-rT8UIy2WK4y_f1DXg
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-your-email@gmail.com}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-your-app-password}
+      MAIL_FROM: ${MAIL_FROM:-your-email@gmail.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-MindEase Africa}
     depends_on:
       postgres:
         condition: service_healthy

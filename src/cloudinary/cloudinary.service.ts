@@ -20,15 +20,19 @@ type UploadParams = {
 
 @Injectable()
 export class CloudinaryService {
+  private isConfigured = false;
+
   constructor() {
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
     const apiKey = process.env.CLOUDINARY_API_KEY;
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
     if (!cloudName || !apiKey || !apiSecret) {
-      throw new Error(
-        'Cloudinary configuration is missing. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET environment variables.',
+      console.warn(
+        '⚠️  Cloudinary configuration is missing. File upload features will not work until CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET environment variables are set.',
       );
+      this.isConfigured = false;
+      return;
     }
 
     cloudinary.v2.config({
@@ -36,12 +40,17 @@ export class CloudinaryService {
       api_key: apiKey,
       api_secret: apiSecret,
     });
+    this.isConfigured = true;
   }
 
   async uploadFile({
     file,
     options = {},
   }: UploadParams): Promise<CloudinaryResponse> {
+    if (!this.isConfigured) {
+      throw new Error('Cloudinary is not configured. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET environment variables.');
+    }
+
     return new Promise<CloudinaryResponse>((resolve, reject) => {
       const uploadOptions: UploadOptions = {
         resource_type: 'auto',
@@ -76,6 +85,10 @@ export class CloudinaryService {
   }
 
   async deleteFile(publicId: string): Promise<cloudinary.UploadApiResponse> {
+    if (!this.isConfigured) {
+      throw new Error('Cloudinary is not configured. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET environment variables.');
+    }
+
     return new Promise<cloudinary.UploadApiResponse>((resolve, reject) => {
       void cloudinary.v2.uploader.destroy(publicId, (error, result) => {
         if (error) {

@@ -8,6 +8,7 @@ import {
   ArrayMinSize,
   ValidateNested,
   IsNotEmpty,
+  IsOptional,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -15,55 +16,77 @@ import { RegisterIndividualDto } from './register-individual.dto';
 
 class CaregiverDataDto {
   @ApiProperty({
-    example: 'Parent',
+    example: 'Professional Caregiver',
     enum: [
-      'Parent',
-      'Guardian',
-      'Grandparent',
-      'Foster Parent',
       'Professional Caregiver',
+      'Mental Health Support Worker',
+      'Community Health Worker',
+      'Disability Support Worker',
+      'Youth Support Worker',
+      'Elderly Care Specialist',
+      'Crisis Intervention Specialist',
+      'Peer Support Specialist',
       'Other',
     ],
-    description: 'Relationship to the child/children',
+    description: 'Type of caregiving services provided',
   })
   @IsEnum([
-    'Parent',
-    'Guardian',
-    'Grandparent',
-    'Foster Parent',
     'Professional Caregiver',
+    'Mental Health Support Worker',
+    'Community Health Worker',
+    'Disability Support Worker',
+    'Youth Support Worker',
+    'Elderly Care Specialist',
+    'Crisis Intervention Specialist',
+    'Peer Support Specialist',
     'Other',
   ])
   @IsNotEmpty()
-  relationshipToChild: string;
+  serviceType: string;
 
-  @ApiProperty({ example: 2, description: 'Number of children under care' })
+  @ApiProperty({
+    example: 5,
+    description: 'Years of experience in caregiving',
+  })
   @IsNumber()
-  @Min(1, { message: 'Number of children must be at least 1' })
-  @Max(20, { message: 'Number of children cannot exceed 20' })
+  @Min(0, { message: 'Years of experience cannot be negative' })
+  @Max(50, { message: 'Years of experience cannot exceed 50' })
   @IsNotEmpty()
-  numberOfChildren: number;
+  yearsOfExperience: number;
 
   @ApiProperty({
-    example: ['0-5', '6-12'],
-    description: 'Age ranges of children',
-    type: [String],
-    enum: ['0-5', '6-12', '13-17', '18+'],
+    example: 'Licensed Caregiver, First Aid Certified',
+    description: 'Professional certifications and licenses',
   })
-  @IsArray()
-  @ArrayMinSize(1, { message: 'At least one age range is required' })
-  @IsString({ each: true })
-  childrenAgeRanges: string[];
+  @IsString()
+  @IsOptional()
+  certifications?: string;
 
   @ApiProperty({
-    example: ['Autism', 'ADHD'],
-    description: 'Primary concerns or conditions',
+    example: ['Mental Health', 'Crisis Intervention', 'Community Outreach'],
+    description: 'Areas of expertise',
     type: [String],
   })
   @IsArray()
-  @ArrayMinSize(1, { message: 'At least one primary concern is required' })
+  @ArrayMinSize(1, { message: 'At least one area of expertise is required' })
   @IsString({ each: true })
-  primaryConcerns: string[];
+  areasOfExpertise: string[];
+
+  @ApiProperty({
+    example: 'Available weekdays 9am-5pm',
+    description: 'Service availability',
+  })
+  @IsString()
+  @IsOptional()
+  availability?: string;
+
+  @ApiProperty({
+    example: 'Home visits, Telehealth, Community centers',
+    description: 'Service delivery methods',
+  })
+  @IsString()
+  @IsOptional()
+  serviceDeliveryMethods?: string;
 }
 
 export class RegisterCaregiverDto extends RegisterIndividualDto {
@@ -75,4 +98,15 @@ export class RegisterCaregiverDto extends RegisterIndividualDto {
   @Type(() => CaregiverDataDto)
   @IsNotEmpty()
   caregiverData: CaregiverDataDto;
+
+  @ApiProperty({
+    example: [16, 17, 18],
+    description: 'Array of area of specialization IDs (must select at least one)',
+    type: [Number],
+  })
+  @IsArray()
+  @ArrayMinSize(1, { message: 'At least one area of specialization is required' })
+  @IsNumber({}, { each: true })
+  @IsOptional() // Will be validated as required in the controller/service
+  areaOfSpecializationIds?: number[];
 }
