@@ -55,7 +55,9 @@ export default registerAs('database', (): TypeOrmModuleOptions => {
   const isLocal = hostToCheck === 'localhost' || hostToCheck === '127.0.0.1';
 
   // Use SSL for AWS RDS and remote connections
-  const shouldUseSSL = !isLocal || process.env.DB_SSL === 'true';
+  // const shouldUseSSL = !isLocal || process.env.DB_SSL === 'true';
+
+  const shouldUseSSL = process.env.DB_SSL === 'true';
 
   const sslConfig = shouldUseSSL
     ? {
