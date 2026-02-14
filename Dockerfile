@@ -11,7 +11,7 @@ RUN npm install -g @nestjs/cli
 # Copy source code
 COPY . .
 
-# Build the application
+# Build application
 RUN npm run build
 
 # Production stage
