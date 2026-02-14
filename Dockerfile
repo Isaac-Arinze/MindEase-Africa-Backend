@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install ALL dependencies (including devDependencies needed for build)
-RUN npm ci
+RUN npm ci --include=dev
 
 # Copy source code
 COPY . .
@@ -38,5 +38,5 @@ EXPOSE 3000
 # Set environment variable
 ENV PORT=3000
 
-# Start the application
+# Start the application                 
 CMD ["node", "dist/main"]
