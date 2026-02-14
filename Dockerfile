@@ -1,34 +1,34 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-
+# Copy package files
 COPY package*.json ./
-
-
 RUN npm ci
 
-# Copy full project
+# Install Nest CLI globally
+RUN npm install -g @nestjs/cli
+
+# Copy source code
 COPY . .
 
-# Build NestJS
+# Build the application
 RUN npm run build
 
-
-# -------- PRODUCTION IMAGE --------
+# Production stage
 FROM node:20-alpine
 WORKDIR /app
 
-# Install ONLY production deps
+# Copy package files
 COPY package*.json ./
 RUN npm ci --only=production
 
-# Copy built output
+# Copy built application
 COPY --from=builder /app/dist ./dist
-
-# Copy migration runner for database migrations
 COPY --from=builder /app/src/migration-runner.ts ./src/migration-runner.ts
 COPY --from=builder /app/src/database ./src/database
 
 EXPOSE 3000
 
-CMD ["node", "dist/main.js"]
+# Use PORT from environment
+ENV PORT=3000
+CMD ["sh", "-c", "npm run start:prod"]
